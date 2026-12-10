@@ -1,0 +1,269 @@
+{
+  "name": "csvier",
+  "displayName": "CSVier — CSV editor",
+  "description": "Fast, git-friendly grid editor for CSV/TSV: filter, sort, search, data checks, Excel-style copy/paste, Table/File switching and long-text viewing (Markdown/HTML/JSON). Edits rewrite only the changed row.",
+  "version": "0.6.0",
+  "publisher": "stackverselabs",
+  "author": {
+    "name": "StackVerse Labs",
+    "url": "https://stackverselabs.com"
+  },
+  "license": "MIT",
+  "preview": true,
+  "pricing": "Free",
+  "homepage": "https://csvier.stackverselabs.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/stackverselabs/csvier.git"
+  },
+  "bugs": {
+    "url": "https://github.com/stackverselabs/csvier/issues"
+  },
+  "sponsor": {
+    "url": "https://buymeacoffee.com/stackverselabs"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Data Science",
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "CSV",
+    "TSV",
+    "Editor",
+    "Table",
+    "CSVier",
+    "Markdown",
+    "HTML",
+    "JSON",
+    "psv",
+    "grid",
+    "spreadsheet",
+    "excel",
+    "data",
+    "viewer",
+    "filter",
+    "sort",
+    "diff",
+    "rainbow",
+    "data quality"
+  ],
+  "galleryBanner": {
+    "color": "#101833",
+    "theme": "dark"
+  },
+  "icon": "media/icon.png",
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "csvier.editor",
+        "displayName": "CSVier",
+        "selector": [
+          {
+            "filenamePattern": "*.csv"
+          },
+          {
+            "filenamePattern": "*.tsv"
+          },
+          {
+            "filenamePattern": "*.tab"
+          },
+          {
+            "filenamePattern": "*.psv"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
+    "commands": [
+      {
+        "command": "csvier.openWith",
+        "title": "Edit with CSVier",
+        "category": "CSVier",
+        "icon": "$(table)"
+      },
+      {
+        "command": "csvier.showTable",
+        "title": "Switch to Table View",
+        "category": "CSVier",
+        "icon": "$(table)"
+      },
+      {
+        "command": "csvier.reopenAsText",
+        "title": "Switch to File View",
+        "category": "CSVier",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "csvier.toggleMode",
+        "title": "Toggle Table / File View",
+        "category": "CSVier"
+      },
+      {
+        "command": "csvier.toggleColumnColors",
+        "title": "Toggle Column Colors",
+        "category": "CSVier",
+        "icon": "$(symbol-color)"
+      },
+      {
+        "command": "csvier.makeDefault",
+        "title": "Make CSVier the default editor for CSV/TSV",
+        "category": "CSVier"
+      },
+      {
+        "command": "csvier.removeDefault",
+        "title": "Stop using CSVier as the default editor",
+        "category": "CSVier"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "csvier.showTable",
+          "when": "resourceExtname =~ /^\\.(csv|tsv|tab|psv)$/i && activeEditor == 'workbench.editors.files.textFileEditor'",
+          "group": "navigation@0"
+        },
+        {
+          "command": "csvier.toggleColumnColors",
+          "when": "resourceExtname =~ /^\\.(csv|tsv|tab|psv)$/i && activeEditor == 'workbench.editors.files.textFileEditor'",
+          "group": "navigation@1"
+        },
+        {
+          "command": "csvier.reopenAsText",
+          "when": "activeCustomEditorId == 'csvier.editor'",
+          "group": "navigation"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "csvier.openWith",
+          "when": "resourceExtname =~ /^\\.(csv|tsv|tab|psv)$/i && activeCustomEditorId != 'csvier.editor'",
+          "group": "navigation@0"
+        },
+        {
+          "command": "csvier.reopenAsText",
+          "when": "resourceExtname =~ /^\\.(csv|tsv|tab|psv)$/i && activeCustomEditorId == 'csvier.editor'",
+          "group": "navigation@0"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "csvier.openWith",
+          "when": "resourceExtname =~ /^\\.(csv|tsv|tab|psv)$/i",
+          "group": "navigation@0"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "csvier.openWith",
+          "when": "resourceExtname =~ /^\\.(csv|tsv|tab|psv)$/i && !explorerResourceIsFolder",
+          "group": "navigation@0"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "csvier.openWith",
+          "when": "resourceExtname =~ /^\\.(csv|tsv|tab|psv)$/i && activeCustomEditorId != 'csvier.editor'"
+        },
+        {
+          "command": "csvier.showTable",
+          "when": "resourceExtname =~ /^\\.(csv|tsv|tab|psv)$/i && activeEditor == 'workbench.editors.files.textFileEditor'"
+        },
+        {
+          "command": "csvier.reopenAsText",
+          "when": "activeCustomEditorId == 'csvier.editor'"
+        },
+        {
+          "command": "csvier.toggleMode",
+          "when": "resourceExtname =~ /^\\.(csv|tsv|tab|psv)$/i && (activeEditor == 'workbench.editors.files.textFileEditor' || activeCustomEditorId == 'csvier.editor')"
+        },
+        {
+          "command": "csvier.toggleColumnColors",
+          "when": "resourceExtname =~ /^\\.(csv|tsv|tab|psv)$/i"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "CSVier",
+      "properties": {
+        "csvier.allowRemoteImages": {
+          "type": "boolean",
+          "default": false,
+          "description": "Allow remote (https) images when rendering Markdown/HTML cells. Off by default for privacy."
+        },
+        "csvier.wrapLongText": {
+          "type": "boolean",
+          "default": false,
+          "description": "Wrap long-text columns by default (rows grow to fit). Can be changed per file in View → Wrap text."
+        },
+        "csvier.columnColors": {
+          "type": "boolean",
+          "default": false,
+          "description": "Give each column its own color: a soft tint in the grid (Table view) and colored fields in the text editor (File view). Toggle with the palette button."
+        },
+        "csvier.readOnlyByDefault": {
+          "type": "boolean",
+          "default": false,
+          "description": "Open files locked, so the grid only views them. Unlock a file with the lock button in the toolbar (remembered per file). Files that VS Code treats as read-only (files.readonlyInclude, git versions) are always locked."
+        }
+      }
+    },
+    "keybindings": [
+      {
+        "command": "csvier.toggleMode",
+        "key": "ctrl+alt+m",
+        "mac": "cmd+alt+m",
+        "when": "resourceExtname =~ /^\\.(csv|tsv|tab|psv)$/i && (editorTextFocus && activeEditor == 'workbench.editors.files.textFileEditor' || activeCustomEditorId == 'csvier.editor')"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "npm run build:ext && npm run build:webview",
+    "build:ext": "node esbuild.mjs",
+    "build:webview": "vite build --config webview/vite.config.mts",
+    "watch:ext": "node esbuild.mjs --watch",
+    "watch:webview": "vite build --config webview/vite.config.mts --watch",
+    "dev:webview": "vite --config webview/vite.config.mts",
+    "build:site": "vite build --config site/vite.config.mts",
+    "dev:site": "vite --config site/vite.config.mts",
+    "preview:site": "vite preview --config site/vite.config.mts",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p webview/tsconfig.json --noEmit && tsc -p site/tsconfig.json --noEmit",
+    "test": "vitest run",
+    "gen:big": "node scripts/gen-big.mjs",
+    "icon": "node scripts/render-icon.mjs",
+    "notices": "node scripts/third-party-notices.mjs",
+    "package": "npm run build && npm run notices && vsce package --no-dependencies",
+    "check:site": "node scripts/check-site.mjs",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "dependencies": {
+    "ag-grid-community": "^36.3.0",
+    "ag-grid-react": "^36.3.0",
+    "dompurify": "^3.5.0",
+    "markdown-it": "^15.0.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^22.20.7",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@types/vscode": "^1.90.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.0.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}

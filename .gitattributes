@@ -1,0 +1,10 @@
+# Store text with LF line endings in the repo, whatever the contributor's OS or core.autocrlf.
+* text=auto eol=lf
+
+# Test fixtures keep their exact bytes (some test CRLF line endings and BOMs on purpose).
+test/fixtures/** -text
+
+*.png binary
+*.gif binary
+*.ico binary
+*.vsix binary

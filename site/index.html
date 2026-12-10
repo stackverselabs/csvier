@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CSVier: a git-friendly CSV editor for VS Code</title>
+    <meta name="description" content="CSVier opens CSV and TSV files as a fast, editable grid in VS Code. Edit a cell and only that row changes, so diffs stay clean. Free and open source." />
+    <meta property="og:title" content="CSVier: a git-friendly CSV editor for VS Code" />
+    <meta property="og:description" content="Filter, sort, search, check and edit CSV files in VS Code. Edits rewrite only the changed row." />
+    <meta property="og:image" content="%MEDIA%/icon.png" />
+    <link rel="icon" href="%MEDIA%/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./web/site.css" />
+  </head>
+  <body>
+    <!--SITE-HEADER-->
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <h1>Edit the cell.<br />Keep the diff clean.</h1>
+          <p class="lede">
+            CSVier opens CSV and TSV files as a fast, editable grid inside VS Code. Change a value and only that row
+            changes in the file, so your commit shows exactly what you did.
+          </p>
+          <div class="cta">
+            <a class="button primary" href="%MARKETPLACE_URL%">Install for VS Code</a>
+            <a class="button" href="%ROOT%app/">Open a file in your browser</a>
+          </div>
+          <div class="install-line">
+            <code id="install-cmd">code --install-extension %EXTENSION_ID%</code>
+            <button type="button" class="copy" data-copy="install-cmd">Copy</button>
+          </div>
+          <p class="also">
+            Also on <a href="%OPENVSX_URL%">Open VSX</a> for Cursor, VSCodium and Windsurf. Free and open source,
+            version <a href="%ROOT%changelog/">%CSVIER_VERSION%</a> (preview).
+          </p>
+        </div>
+
+        <figure class="demo">
+          <div class="demo-window">
+            <div class="demo-tab"><span class="demo-file">products.csv</span><span class="demo-mode">Table</span></div>
+            <table class="demo-grid" aria-describedby="demo-caption">
+              <thead>
+                <tr><th scope="col">#</th><th scope="col">sku</th><th scope="col">name</th><th scope="col" class="num">price</th><th scope="col" class="num">stock</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td>A-102</td><td>Desk lamp</td><td class="num">24.90</td><td class="num">18</td></tr>
+                <tr><td>2</td><td>A-117</td><td>Monitor arm</td><td class="num cell-edit"><span class="old">89.00</span><span class="new">79.00</span></td><td class="num">6</td></tr>
+                <tr><td>3</td><td>A-121</td><td>Cable tray</td><td class="num">12.50</td><td class="num">40</td></tr>
+                <tr><td>4</td><td>A-130</td><td>Footrest</td><td class="num">34.00</td><td class="num">11</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Lines are block spans, so the <pre> must have no newlines between them. -->
+          <pre class="demo-diff" aria-label="git diff of products.csv after the edit"><span class="d-meta">git diff products.csv</span><span class="d-hunk">@@ -3 +3 @@</span><span class="d-del">-A-117,Monitor arm,89.00,6</span><span class="d-add">+A-117,Monitor arm,79.00,6</span></pre>
+          <figcaption id="demo-caption">Changing one price in the grid changes one line of the file. Nothing else moves: not the quoting, not the line endings, not the other rows.</figcaption>
+        </figure>
+      </section>
+
+      <section class="shot" aria-label="Screenshot">
+        <img src="%MEDIA%/screenshots/editor-dark.png" width="1680" height="900" loading="lazy"
+          alt="The CSVier grid in VS Code's dark theme: support tickets with each column in its own color, and the Inspector panel showing the selected cell's Markdown rendered as a numbered list" />
+      </section>
+
+      <section class="features" id="features">
+        <h2>What you can do with it</h2>
+        <div class="feature-groups">
+          <div class="group">
+            <h3>Find the rows you need</h3>
+            <ul>
+              <li>A filter row under the headers: contains, starts with, regex, blanks, and ranges for numbers and dates.</li>
+              <li>An Excel-style checklist of a column's values, with counts.</li>
+              <li>Sort by several columns; numbers, dates and <code>item2</code> before <code>item10</code> sort the way you expect.</li>
+              <li>Search with regex that either hides other rows or only highlights matches.</li>
+            </ul>
+          </div>
+          <div class="group">
+            <h3>Trust the file</h3>
+            <ul>
+              <li>Sorting and filtering change the view, never the file.</li>
+              <li>Save, undo, redo and git all come from VS Code, because the file stays the source of truth.</li>
+              <li>Switch to the raw text and back with <kbd>Ctrl+Alt+M</kbd>; the cursor lands on the same cell.</li>
+              <li>Encoding, byte-order mark and line endings are kept as they were.</li>
+            </ul>
+          </div>
+          <div class="group">
+            <h3>Catch problems before Excel does</h3>
+            <ul>
+              <li>Rows with the wrong number of fields, empty rows, duplicate rows and duplicate keys.</li>
+              <li>Text in a number column, blanks in a mostly filled column, stray spaces.</li>
+              <li>Values Excel will change on open: leading zeros, long numbers, <code>SEPT2</code> turned into a date, cells starting with <code>=</code>.</li>
+            </ul>
+          </div>
+          <div class="group">
+            <h3>Read long text</h3>
+            <ul>
+              <li>The Inspector shows a cell as Markdown, HTML or formatted JSON, sanitized, with search matches highlighted.</li>
+              <li>The Record view shows one row as a form, handy for wide files.</li>
+            </ul>
+          </div>
+          <div class="group">
+            <h3>Move data in and out</h3>
+            <ul>
+              <li>Copy and paste blocks with Excel and Google Sheets.</li>
+              <li>Export a selection, the rows shown, or the whole file as CSV, TSV, Markdown or JSON; copy values as a SQL <code>IN (…)</code> list.</li>
+              <li>Clean up: trim, change case, fill blanks, split and merge columns, remove duplicates.</li>
+            </ul>
+          </div>
+          <div class="group">
+            <h3>Stay fast on big files</h3>
+            <ul>
+              <li>500,000 rows (about 40 MB) open in roughly two seconds; filtering takes under half a second.</li>
+              <li>Checks run in the background, so the grid never freezes while they work.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="privacy">
+        <h2>Your data stays on your machine</h2>
+        <ul>
+          <li><strong>The extension collects no telemetry</strong> and makes no network requests. Remote images inside Markdown or HTML cells stay blocked unless you turn them on.</li>
+          <li><strong>The browser version reads your file inside the page.</strong> Its security policy forbids network requests, so the browser itself would block any attempt to upload it.</li>
+          <li><strong>The code is open</strong> under the MIT licence: read it, build it yourself, or fork it.</li>
+        </ul>
+      </section>
+    </main>
+
+    <!--SITE-FOOTER-->
+    <script type="module" src="./web/landing.ts"></script>
+  </body>
+</html>

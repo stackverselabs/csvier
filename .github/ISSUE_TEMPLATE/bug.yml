@@ -1,0 +1,58 @@
+name: Bug report
+description: Something in CSVier doesn't work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! **Please don't attach real or confidential data.** A few made-up lines that show the problem are ideal.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options:
+        - VS Code extension
+        - VS Code fork (Cursor, VSCodium, Windsurf…)
+        - Website (browser version)
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+      placeholder: |
+        1. Open a file with …
+        2. Filter column … by …
+        3. Expected …, but …
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Sample file
+      description: A few lines of CSV that reproduce it (made-up data only). Mention the delimiter, encoding or line endings if they matter.
+      render: csv
+  - type: input
+    id: csvier-version
+    attributes:
+      label: CSVier version
+      description: Extensions view → CSVier, or the version in the website footer.
+      placeholder: "0.6.0"
+    validations:
+      required: true
+  - type: input
+    id: host-version
+    attributes:
+      label: VS Code version or browser
+      placeholder: "VS Code 1.107 / Chrome 143"
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: "Windows 11 / macOS 26 / Ubuntu 24.04"
+  - type: input
+    id: size
+    attributes:
+      label: File size (rows / MB), if relevant
+      placeholder: "200,000 rows, 18 MB"

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Terms and privacy · CSVier</title>
+    <meta name="description" content="Terms of use and privacy for the CSVier VS Code extension and website." />
+    <link rel="icon" href="%MEDIA%/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../web/site.css" />
+  </head>
+  <body>
+    <!--SITE-HEADER-->
+
+    <main class="prose">
+      <h1>Terms and privacy</h1>
+      <p class="updated">Last updated 9 December 2026</p>
+
+      <p>
+        These terms cover the CSVier extension for VS Code and compatible editors, and this website
+        (csvier.stackverselabs.com), including the browser version of the editor. CSVier is made by StackVerse Labs.
+      </p>
+
+      <h2 id="privacy">Privacy</h2>
+      <h3>The short version</h3>
+      <p>CSVier does not collect, store or send your data. Your files stay on your device.</p>
+
+      <h3>The extension</h3>
+      <ul>
+        <li>It collects no telemetry or usage statistics and makes no network requests of its own.</li>
+        <li>It reads and writes only the files you open with it, through VS Code.</li>
+        <li>Per-file view settings (column widths, filters, the header row) are kept by VS Code on your machine.</li>
+        <li>Links in cells open in your browser only when you click them, and only for <code>http</code>, <code>https</code> and <code>mailto</code> addresses.</li>
+        <li>Remote images inside Markdown or HTML cells are blocked unless you turn on the <code>csvier.allowRemoteImages</code> setting. When it is on, showing such an image contacts the server that hosts it, as any web page would.</li>
+        <li>VS Code and the extension store you install from (VS Code Marketplace, Open VSX) have their own privacy terms.</li>
+      </ul>
+
+      <h3>The browser version</h3>
+      <ul>
+        <li>A file you open is read by the page in your browser. It is never uploaded: the page's security policy forbids network requests, so the browser would block any attempt.</li>
+        <li>Saving writes to a file you choose or downloads a copy; nothing is kept online.</li>
+        <li>View settings for each file name, your theme choice and the column-colors setting are kept in your browser's local storage. Clear them through your browser's site data settings.</li>
+      </ul>
+
+      <h3>This website</h3>
+      <ul>
+        <li>No cookies, no analytics, no trackers, no advertising, and no fonts or scripts from other sites.</li>
+        <li>The site is hosted on GitHub Pages. GitHub may log technical data such as IP addresses for security and operations; see the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub General Privacy Statement</a>.</li>
+        <li>Links to GitHub, the VS Code Marketplace, Open VSX and Buy Me a Coffee take you to those sites, which have their own terms.</li>
+      </ul>
+
+      <h2 id="terms">Terms of use</h2>
+      <ul>
+        <li>CSVier is free and open-source software under the <a href="%REPO_URL%/blob/master/LICENSE">MIT licence</a>. You may use, copy, modify and distribute it under that licence.</li>
+        <li>It is provided as is, without warranty of any kind. Keep backups of important files and check changes before you rely on them; version control helps.</li>
+        <li>You are responsible for the files you open and edit, and for having the right to use the data in them.</li>
+        <li>CSVier includes open-source components under their own licences, listed in <a href="%REPO_URL%/blob/master/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>.</li>
+        <li>Support is best effort, through <a href="%ISSUES_URL%">GitHub Issues</a>. Contributions via <a href="%SPONSOR_URL%">Buy Me a Coffee</a> are voluntary and don't buy support or features.</li>
+      </ul>
+
+      <h2 id="changes">Changes and contact</h2>
+      <p>
+        If these terms change, the new version is posted on this page with a new date, and the change is visible in the
+        <a href="%REPO_URL%">source repository</a>. Questions: open an issue on <a href="%ISSUES_URL%">GitHub</a>.
+        Security problems: please report them privately, as described in the
+        <a href="%REPO_URL%/blob/master/SECURITY.md">security policy</a>.
+      </p>
+    </main>
+
+    <!--SITE-FOOTER-->
+  </body>
+</html>

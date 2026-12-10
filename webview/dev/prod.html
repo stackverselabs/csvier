@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>csvier prod-build harness</title>
+    <link rel="stylesheet" href="/dev/vscode-theme.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- Runs the production bundle (npm run build:webview) against the mock host. -->
+    <script type="module">
+      import './mock.ts';
+      import '../../dist/webview/main.css';
+      import '../../dist/webview/main.js';
+    </script>
+  </body>
+</html>

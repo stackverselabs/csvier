@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-site/
+*.vsix
+*.tsbuildinfo
+
+# Test output and generated fixtures
+coverage/
+.vscode-test/
+test/fixtures/big.csv
+
+# Private: kept out of the public repo
+reports/
+research_notes/
+media/icon-options/
+test/fixtures/products-10000.csv
+
+# Tool and agent output (may contain local paths)
+.playwright-mcp/
+.claude/settings.local.json
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor: share launch/tasks (F5 debugging), keep personal settings local
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/extensions.json
+
+# OS / sync clutter (Windows, macOS, OneDrive)
+Thumbs.db
+desktop.ini
+.DS_Store
+~$*

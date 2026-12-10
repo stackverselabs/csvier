@@ -1,0 +1,47 @@
+id,opened,status,priority,customer,subject,details,hours
+T-1001,2026-11-02,closed,low,Harbor & Pine,Export misses last row,"Export to CSV drops the **last row** when the file has no trailing newline.
+
+- Seen in version 2.3
+- Workaround: add an empty line at the end",1.5
+T-1002,2026-11-03,open,high,Kestrel Logistics,Dates import as text,"Dates like `03/11/2026` stay as text after import.
+
+1. Open the shipments file
+2. Sort by *delivered*
+3. Rows sort alphabetically instead of by date",4
+T-1003,2026-11-03,open,medium,Orchid Studio,Wrong currency symbol,Invoices show $ instead of € for EU customers.,2
+T-1004,2026-11-05,pending,high,Meridian Freight,Duplicate shipments,"Two rows per shipment since the last sync.
+
+| shipment | rows |
+| --- | --- |
+| SH-2231 | 2 |
+| SH-2240 | 2 |",6.5
+T-1005,2026-11-06,closed,low,Tallow Bakery,Typo in menu export,Menu export says *Croissaint*.,0.5
+T-1006,2026-11-08,open,medium,Quill Labs,Leading zeros lost,"Product codes like `00451` become `451` after opening in Excel.
+
+> Please keep the codes as text.",3
+T-1007,2026-11-09,pending,low,Juniper Health,Column order changed,The report columns moved after the update; the import script expects the old order.,1
+T-1008,2026-11-10,open,high,Copperleaf Books,Search is slow,"Searching 300,000 rows takes over **10 seconds**.
+
+Steps:
+- Open `catalog.csv`
+- Search for *isbn*",5
+T-1009,2026-11-11,closed,medium,Harbor & Pine,Tabs in descriptions,Tab characters in descriptions break the layout.,1.5
+T-1010,2026-11-12,open,low,Kestrel Logistics,Rename status values,"Rename `in transit` to `shipped` everywhere.",0.5
+T-1011,2026-11-13,pending,medium,Orchid Studio,Long notes cut off,"Notes longer than 255 characters are cut off in the summary view.
+
+The full text is still in the file.",2.5
+T-1012,2026-11-15,open,high,Meridian Freight,Weights in wrong unit,"Weights show in **lb** for metric customers.
+
+```
+weight_unit = 'lb'  # should follow the account setting
+```",3
+T-1013,2026-11-16,closed,low,Tallow Bakery,Logo missing on PDF,The logo is missing from exported PDFs.,1
+T-1014,2026-11-18,open,medium,Quill Labs,Formula in cell,"A cell starting with `=SUM(` runs as a formula when the file is opened in a spreadsheet.",2
+T-1015,2026-11-19,pending,high,Juniper Health,Patient IDs duplicated,"Some IDs appear twice after the merge. See rows *T-0871* and *T-0877*.",7
+T-1016,2026-11-20,closed,medium,Copperleaf Books,Encoding of author names,"Names like **Zoë** and **José** show as `ZoÃ«` and `JosÃ©`.",2
+T-1017,2026-11-22,open,low,Harbor & Pine,Add a notes column,Customer asks for a free-text notes column in the stock list.,0.5
+T-1018,2026-11-24,open,medium,Kestrel Logistics,Blank delivery dates,About 3% of rows have no delivery date.,1.5
+T-1019,2026-11-25,pending,low,Orchid Studio,Sort order of sizes,"Sizes sort as `L, M, S, XL` instead of `S, M, L, XL`.",1
+T-1020,2026-11-27,open,high,Meridian Freight,Import rejects file,"Import fails with *unexpected field count on line 812*.
+
+- Line 812 has an unquoted comma in the address",2.5

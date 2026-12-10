@@ -1,0 +1,11 @@
+# Allowlist: only these files ship in the .vsix (everything else is ignored).
+**
+!dist/extension.js
+!dist/webview/**
+!media/icon.png
+!media/icon-tab.png
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE
+!THIRD_PARTY_NOTICES.md

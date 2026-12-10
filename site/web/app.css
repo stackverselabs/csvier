@@ -1,0 +1,153 @@
+/* The page around the grid in the browser version (/app/). Colors come from the same --vscode-* variables
+   the grid uses (webview/dev/vscode-theme.css), so the bar and the grid always match. */
+
+body.web-app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* ---------- Top bar ---------- */
+.bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 42px;
+  padding: 0 12px;
+  background: var(--vscode-sideBar-background);
+  border-bottom: 1px solid var(--vscode-panel-border);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.bar a { color: var(--vscode-foreground); text-decoration: none; }
+.bar a:hover { color: var(--vscode-textLink-foreground); text-decoration: underline; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.brand:hover { text-decoration: none !important; }
+
+.doc { display: flex; align-items: center; gap: 8px; min-width: 0; padding-left: 14px; border-left: 1px solid var(--vscode-panel-border); }
+.doc[hidden] { display: none; }
+.file-name { overflow: hidden; text-overflow: ellipsis; max-width: 32ch; font-family: var(--vscode-editor-font-family); }
+.dirty { width: 8px; height: 8px; border-radius: 50%; background: #ff6b81; flex: none; }
+.dirty[hidden] { display: none; }
+
+.actions { display: flex; gap: 6px; }
+.links { display: flex; align-items: center; gap: 14px; margin-left: auto; color: var(--vscode-descriptionForeground); }
+.links a { color: var(--vscode-descriptionForeground); }
+
+.web-app button {
+  font: inherit;
+  color: var(--vscode-button-secondaryForeground);
+  background: var(--vscode-button-secondaryBackground);
+  border: 1px solid var(--vscode-button-border, transparent);
+  border-radius: 4px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+.web-app button:hover:not(:disabled) { background: var(--vscode-button-secondaryHoverBackground); }
+.web-app button:disabled { opacity: 0.5; cursor: default; }
+.web-app button.primary { color: var(--vscode-button-foreground); background: var(--vscode-button-background); }
+.web-app button.primary:hover:not(:disabled) { background: var(--vscode-button-hoverBackground); }
+.web-app button:focus-visible, .bar a:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 1px; }
+.web-app .chip { padding: 1px 8px; font-size: 12px; color: var(--vscode-descriptionForeground); background: transparent; border-color: var(--vscode-panel-border); }
+.web-app .theme { display: grid; place-items: center; padding: 4px 6px; background: transparent; border-color: transparent; color: var(--vscode-descriptionForeground); }
+
+@media (max-width: 1000px) {
+  .links a:not(:last-of-type) { display: none; }
+}
+@media (max-width: 640px) {
+  .brand span, .links { display: none; }
+  .file-name { max-width: 16ch; }
+}
+
+/* ---------- Grid area ---------- */
+.stage { flex: 1; min-height: 0; position: relative; }
+.stage #root { height: 100%; }
+.stage #root[hidden] { display: none; }
+/* The grid sizes itself to the window in VS Code; here it fills the space under the bar. */
+#root .app { height: 100%; }
+
+/* ---------- Welcome / empty state ---------- */
+.welcome {
+  height: 100%;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: clamp(24px, 8vh, 96px) clamp(16px, 6vw, 72px);
+  display: grid;
+  align-content: start;
+  gap: 32px;
+  max-width: 760px;
+}
+.welcome[hidden] { display: none; }
+.drop-target {
+  padding: 32px;
+  border: 2px dashed var(--vscode-panel-border);
+  border-radius: 10px;
+}
+.welcome h1 { margin: 0 0 12px; font: 600 31px/1.2 var(--vscode-editor-font-family); letter-spacing: -0.01em; }
+.welcome .lead { margin: 0 0 20px; font-size: 16px; line-height: 1.55; max-width: 60ch; }
+.welcome code { font-family: var(--vscode-editor-font-family); }
+.web-app button.big { padding: 9px 20px; font-size: 15px; }
+.samples { margin-top: 24px; color: var(--vscode-descriptionForeground); }
+.samples p { margin: 0 0 8px; }
+.samples ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.notes { margin: 0; padding-left: 18px; line-height: 1.6; color: var(--vscode-descriptionForeground); max-width: 64ch; }
+.notes a { color: var(--vscode-textLink-foreground); }
+
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--vscode-editor-background) 85%, transparent);
+  outline: 3px dashed #3be38f;
+  outline-offset: -12px;
+  font: 600 25px var(--vscode-editor-font-family);
+}
+.drop-overlay[hidden] { display: none; }
+
+/* ---------- Notifications ---------- */
+.toasts { position: fixed; right: 16px; bottom: 36px; z-index: 1001; display: grid; gap: 8px; max-width: min(460px, calc(100vw - 32px)); }
+.toast {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  background: var(--vscode-editorWidget-background);
+  border: 1px solid var(--vscode-editorWidget-border);
+  border-left: 4px solid var(--vscode-focusBorder);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px var(--vscode-widget-shadow);
+  line-height: 1.45;
+}
+.toast.warn { border-left-color: var(--vscode-editorWarning-foreground); }
+.toast.error { border-left-color: var(--vscode-errorForeground); }
+.toast span { flex: 1; }
+.web-app .toast-close { padding: 0 6px; background: transparent; border: none; font-size: 18px; line-height: 1; }
+
+/* ---------- Encoding dialog ---------- */
+.enc-dialog {
+  max-width: 480px;
+  color: var(--vscode-foreground);
+  background: var(--vscode-editorWidget-background);
+  border: 1px solid var(--vscode-editorWidget-border);
+  border-radius: 8px;
+  padding: 20px 24px;
+  line-height: 1.5;
+}
+.enc-dialog::backdrop { background: rgb(0 0 0 / 0.4); }
+.enc-dialog h2 { margin: 0 0 8px; font-size: 18px; }
+.enc-dialog label { display: flex; align-items: center; gap: 10px; }
+.enc-dialog select { flex: 1; font: inherit; padding: 4px; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border); border-radius: 4px; }
+.enc-dialog .hint { color: var(--vscode-descriptionForeground); font-size: 13px; }
+.enc-dialog .buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+.framed { padding: 32px; font-size: 16px; }
+.framed a { color: var(--vscode-textLink-foreground); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; }
+}

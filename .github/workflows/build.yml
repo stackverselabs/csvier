@@ -1,0 +1,147 @@
+# Checks every pull request; on master, builds csvier-<version>.vsix and releases new versions.
+#
+# - Pull requests and pushes: typecheck, tests and the .vsix build (uploaded as a workflow artifact).
+# - Push to master with a version that has no GitHub release yet: creates release v<version> with the .vsix and the
+#   version's CHANGELOG.md entry as notes, then the `publish` job waits for approval in the `release` environment
+#   and publishes that same .vsix to the VS Code Marketplace and Open VSX.
+# - Publishing uses Trusted Publishing (GitHub OIDC): no long-lived tokens. Both stores' trusted-publisher entries
+#   name this workflow file (build.yml) and the `release` environment.
+# - Run it by hand (Actions → Build → Run workflow) with "publish" ticked to publish the current version again,
+#   e.g. after a store outage.
+name: Build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the current version to the Marketplace and Open VSX (asks for approval)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the GitHub release
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      released: ${{ steps.release.outputs.released }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Read version
+        id: version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Version: $VERSION"
+
+      - name: Check for placeholders
+        run: |
+          if git grep -n "GITHUB_USER" -- ':!.github/workflows/*'; then
+            echo "::error::Replace GITHUB_USER with your GitHub user name in the files above before releasing."
+            exit 1
+          fi
+
+      - name: Check package-lock.json uses the public npm registry
+        run: node scripts/lockfile-registry.mjs --check
+
+      - name: Extract release notes from CHANGELOG.md
+        run: |
+          VERSION='${{ steps.version.outputs.version }}'
+          awk -v v="$VERSION" '
+            $0 ~ "^## " v "( |$)" { found=1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "::error file=CHANGELOG.md::No entry for version $VERSION. Add '## $VERSION — <date>' to CHANGELOG.md."
+            exit 1
+          fi
+          cat release-notes.md
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+      - name: Package .vsix
+        run: npm run package
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: csvier-${{ steps.version.outputs.version }}
+          path: csvier-${{ steps.version.outputs.version }}.vsix
+          if-no-files-found: error
+
+      - name: Create GitHub release (new version only)
+        id: release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG='v${{ steps.version.outputs.version }}'
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; skipping. Bump the version in package.json to publish a new one."
+            echo "released=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          gh release create "$TAG" "csvier-${{ steps.version.outputs.version }}.vsix" \
+            --target "$GITHUB_SHA" \
+            --title "CSVier ${{ steps.version.outputs.version }}" \
+            --notes-file release-notes.md
+          echo "released=true" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/master' && (needs.build.outputs.released == 'true' || inputs.publish)
+    runs-on: ubuntu-latest
+    # Required reviewers on this environment make every publish wait for a maintainer's approval.
+    environment: release
+    permissions:
+      contents: read
+      id-token: write # Trusted Publishing (OIDC) to the Marketplace and Open VSX
+    env:
+      VSIX: csvier-${{ needs.build.outputs.version }}.vsix
+      # Only for the very first Open VSX publish (before its trusted publisher can be registered); delete afterwards.
+      HAS_OVSX_PAT: ${{ secrets.OVSX_PAT != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: csvier-${{ needs.build.outputs.version }}
+
+      - name: Publish to the VS Code Marketplace
+        run: npx vsce publish --oidc --packagePath "$VSIX"
+
+      - name: Publish to Open VSX (access token, first release only)
+        if: env.HAS_OVSX_PAT == 'true'
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: npx --yes ovsx publish "$VSIX" -p "$OVSX_PAT"
+
+      - name: Publish to Open VSX (trusted publishing)
+        if: env.HAS_OVSX_PAT != 'true'
+        run: npx --yes ovsx publish "$VSIX" --trusted-publishing

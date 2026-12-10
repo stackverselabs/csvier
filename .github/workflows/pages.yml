@@ -1,0 +1,64 @@
+# Builds the website (site/ → dist-site/), checks it in headless Chrome, and deploys it to GitHub Pages
+# (csvier.stackverselabs.com, from site/public/CNAME). Runs when anything the site is built from changes on master.
+name: Website
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - site/**
+      - webview/**
+      - src/shared/**
+      - media/**
+      - test/fixtures/support-tickets.csv
+      - test/fixtures/checks.csv
+      - test/fixtures/basic.csv
+      - package.json
+      - package-lock.json
+      - CHANGELOG.md
+      - scripts/check-site.mjs
+      - scripts/cdp.mjs
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build:site
+
+      # No outside requests, CSP enforced, open/edit/undo/save and exact byte round-trips in a real browser.
+      - name: Check the site in headless Chrome
+        run: npm run check:site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist-site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

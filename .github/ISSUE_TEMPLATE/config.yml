@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/stackverselabs/csvier/security/advisories/new
+    about: Please report security problems privately, not as a public issue.
+  - name: Try CSVier in your browser
+    url: https://csvier.stackverselabs.com/app/
+    about: Check whether a problem also happens in the browser version.

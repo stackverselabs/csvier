@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Open a CSV file · CSVier</title>
+    <meta name="description" content="Open a CSV or TSV file in your browser and edit it as a grid: filter, sort, search, check and export. The file never leaves your device." />
+    <link rel="icon" href="%MEDIA%/icon.svg" type="image/svg+xml" />
+  </head>
+  <body class="web-app">
+    <header class="bar">
+      <a class="brand" href="%ROOT%" target="_blank" rel="noopener" title="About CSVier">
+        <img src="%MEDIA%/icon.svg" alt="" width="22" height="22" />
+        <span>CSVier</span>
+      </a>
+
+      <div class="doc" id="doc-info" hidden>
+        <span class="dirty" id="dirty" title="Unsaved changes" hidden></span>
+        <span class="file-name" id="file-name"></span>
+        <button type="button" class="chip" id="encoding-btn" title="Encoding: how the file's bytes are read and saved"></button>
+      </div>
+
+      <div class="actions">
+        <button type="button" data-action="open" title="Open a CSV or TSV file (Ctrl+O)">Open</button>
+        <button type="button" class="primary" id="save-btn" title="Save to the file (Ctrl+S)" disabled>Save</button>
+      </div>
+
+      <nav class="links" aria-label="CSVier">
+        <a href="%MARKETPLACE_URL%" target="_blank" rel="noopener">Get the VS Code extension</a>
+        <a href="%REPO_URL%" target="_blank" rel="noopener">Source</a>
+        <a href="%SPONSOR_URL%" target="_blank" rel="noopener">Buy me a coffee</a>
+        <a href="%RELEASE_URL%" target="_blank" rel="noopener" title="Release notes for this version">v%CSVIER_VERSION%</a>
+        <button type="button" class="theme" id="theme-btn" title="Switch between light and dark" aria-label="Switch between light and dark">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor" /></svg>
+        </button>
+      </nav>
+    </header>
+
+    <main class="stage">
+      <section class="welcome" id="welcome">
+        <div class="drop-target">
+          <h1>Open a CSV file</h1>
+          <p class="lead">Drop a <code>.csv</code>, <code>.tsv</code> or <code>.psv</code> file anywhere on this page, or choose one. It opens in this tab and stays on your device: this page has no way to send data anywhere.</p>
+          <p><button type="button" class="primary big" data-action="open">Choose a file</button></p>
+          <div class="samples">
+            <p>No file to hand? Open a sample:</p>
+            <ul>
+              <li><button type="button" data-sample="support-tickets.csv">Support tickets with Markdown notes</button></li>
+              <li><button type="button" data-sample="checks.csv">Orders with problems to find</button></li>
+              <li><button type="button" data-sample="basic.csv">A small contact list</button></li>
+            </ul>
+          </div>
+        </div>
+        <ul class="notes">
+          <li>Edit cells, filter, sort, search, run checks, clean up and export, as in the VS Code extension.</li>
+          <li>In Chrome and Edge, Save writes back to the file you opened. Other browsers download the edited copy.</li>
+          <li>Built for files up to 50 MB. For daily work, the <a href="%MARKETPLACE_URL%" target="_blank" rel="noopener">VS Code extension</a> adds the File view, git diffs and auto-save.</li>
+        </ul>
+      </section>
+      <div id="root" hidden></div>
+    </main>
+
+    <div class="drop-overlay" id="drop-overlay" hidden><p>Drop the file to open it</p></div>
+    <div class="toasts" id="toasts"></div>
+
+    <dialog class="enc-dialog" id="encoding-dialog" aria-labelledby="enc-title">
+      <h2 id="enc-title">Encoding</h2>
+      <p id="enc-current"></p>
+      <label>Encoding <select id="enc-select"></select></label>
+      <p class="hint"><strong>Reopen</strong> reads the original file again with this encoding; unsaved edits are lost. <strong>Save with</strong> keeps your edits and uses this encoding when you save.</p>
+      <div class="buttons">
+        <button type="button" data-enc="cancel">Cancel</button>
+        <button type="button" data-enc="save">Save with this encoding</button>
+        <button type="button" class="primary" data-enc="reopen">Reopen with this encoding</button>
+      </div>
+    </dialog>
+
+    <input type="file" id="file-input" accept=".csv,.tsv,.tab,.psv,.txt,text/csv,text/tab-separated-values" hidden />
+    <script type="module" src="../web/app.tsx"></script>
+  </body>
+</html>

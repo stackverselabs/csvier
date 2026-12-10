@@ -1,0 +1,283 @@
+/* All colours come from VS Code theme variables so light, dark and high-contrast themes work. */
+:root {
+  --panel-w: 380px;
+  --border: var(--vscode-panel-border, var(--vscode-editorGroup-border, #8884));
+  --muted: var(--vscode-descriptionForeground, #888);
+  --accent: var(--vscode-focusBorder, #0078d4);
+  --hover: var(--vscode-toolbar-hoverBackground, #8882);
+  --active-bg: var(--vscode-inputOption-activeBackground, #0078d433);
+  --active-border: var(--vscode-inputOption-activeBorder, var(--accent));
+  --warn: var(--vscode-editorWarning-foreground, #cca700);
+  --error: var(--vscode-errorForeground, #f14c4c);
+  --code-bg: var(--vscode-textCodeBlock-background, #8881);
+  --mark-bg: var(--vscode-editor-findMatchHighlightBackground, #ea5c0055);
+  --mark-border: var(--vscode-editor-findMatchBorder, transparent);
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; margin: 0; padding: 0; }
+
+body {
+  background: var(--vscode-editor-background);
+  color: var(--vscode-foreground);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size, 13px);
+  overflow: hidden;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+.loading { padding: 24px; color: var(--muted); }
+
+.app { display: flex; flex-direction: column; height: 100vh; }
+
+/* ---------- Toolbar ---------- */
+.toolbar {
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 4px 10px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--vscode-sideBar-background, var(--vscode-editor-background));
+}
+.tb-group { display: flex; align-items: center; gap: 2px; min-height: 28px; flex: none; }
+.tb-group.right { margin-left: auto; }
+.sep { width: 1px; height: 18px; background: var(--border); margin: 0 6px; }
+.spacer { flex: 1; }
+
+.icon-btn, .tb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--vscode-icon-foreground, var(--vscode-foreground));
+}
+.icon-btn { width: 26px; height: 26px; justify-content: center; padding: 0; }
+.tb-btn { height: 26px; padding: 0 8px; white-space: nowrap; }
+.icon-btn:hover:not(:disabled), .tb-btn:hover { background: var(--hover); }
+.icon-btn:disabled { opacity: 0.4; cursor: default; }
+.icon-btn.on, .tb-btn.on { background: var(--active-bg); border-color: var(--active-border); }
+.icon-btn:focus-visible, .tb-btn:focus-visible, .btn:focus-visible, .opt:focus-visible, .tab:focus-visible, .side-tab:focus-visible {
+  outline: 1px solid var(--accent); outline-offset: -1px;
+}
+.icon-btn-spacer { width: 26px; display: inline-block; }
+.icon { flex: none; }
+
+.btn {
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 2px;
+  border: 1px solid var(--vscode-button-border, transparent);
+  background: var(--vscode-button-secondaryBackground, #8883);
+  color: var(--vscode-button-secondaryForeground, inherit);
+  cursor: pointer;
+}
+.btn:hover { background: var(--vscode-button-secondaryHoverBackground, #8884); }
+.btn.primary { background: var(--vscode-button-background); color: var(--vscode-button-foreground); }
+.btn.primary:hover { background: var(--vscode-button-hoverBackground); }
+.btn:disabled { opacity: 0.5; cursor: default; }
+
+.link-btn { border: none; background: none; padding: 0; cursor: pointer; color: var(--vscode-textLink-foreground); font-size: 12px; }
+.link-btn:hover { text-decoration: underline; }
+
+.input, select, .search-box, textarea {
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  border: 1px solid var(--vscode-input-border, transparent);
+  border-radius: 2px;
+}
+.input { height: 26px; padding: 0 6px; width: 100%; }
+select { height: 26px; padding: 0 4px; max-width: 220px; }
+.input:focus, select:focus, textarea:focus, .search-box:focus-within { outline: 1px solid var(--accent); outline-offset: -1px; }
+
+/* ---------- Search ---------- */
+.searchbar { display: flex; flex-direction: column; gap: 4px; }
+.search-row { display: flex; align-items: center; gap: 4px; }
+.search-box { display: flex; align-items: center; gap: 2px; height: 26px; padding: 0 3px 0 6px; width: clamp(170px, 32vw, 340px); }
+.search-box.invalid { border-color: var(--vscode-inputValidation-errorBorder, var(--error)); }
+.search-box input { flex: 1; min-width: 60px; border: none; outline: none; background: transparent; height: 24px; padding: 0 4px; }
+.search-box .icon { opacity: 0.7; }
+.opt {
+  height: 20px; min-width: 22px; padding: 0 3px; font-size: 12px;
+  border: 1px solid transparent; border-radius: 3px; background: transparent; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.opt:hover { background: var(--hover); }
+.opt.on { background: var(--active-bg); border-color: var(--active-border); }
+.match-count { min-width: 64px; text-align: right; }
+.replace-row select { max-width: 160px; }
+.check { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+
+/* ---------- Popover ---------- */
+.popover-anchor { position: relative; }
+.popover {
+  position: absolute; top: 30px; left: 0; z-index: 50; width: 320px;
+  background: var(--vscode-editorWidget-background);
+  color: var(--vscode-editorWidget-foreground, inherit);
+  border: 1px solid var(--vscode-editorWidget-border, var(--border));
+  box-shadow: 0 4px 16px var(--vscode-widget-shadow, #0005);
+  border-radius: 4px; padding: 4px 0;
+}
+.pop-section { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.pop-section:last-child { border-bottom: none; }
+.pop-section.row { flex-direction: row; align-items: center; gap: 8px; }
+.pop-section .inline { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pop-section .inline.disabled { opacity: 0.5; }
+.pop-section select { flex: 1; max-width: 190px; }
+.num-input { width: 80px; }
+
+/* ---------- Layout ---------- */
+.main { flex: 1; display: flex; min-height: 0; }
+.grid-wrap { flex: 1; min-width: 0; height: 100%; }
+.resizer { width: 4px; cursor: col-resize; background: transparent; border-left: 1px solid var(--border); }
+.resizer:hover { background: var(--accent); }
+.side {
+  width: min(var(--panel-w), 45vw); flex: none; display: flex; flex-direction: column; min-height: 0;
+  background: var(--vscode-sideBar-background, var(--vscode-editor-background));
+}
+.side-tabs { display: flex; align-items: center; gap: 2px; padding: 4px 6px 0; border-bottom: 1px solid var(--border); }
+.side-tab {
+  border: none; background: none; cursor: pointer; padding: 6px 10px; color: var(--muted);
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.side-tab:hover { color: var(--vscode-foreground); }
+.side-tab.active { color: var(--vscode-foreground); border-bottom-color: var(--accent); }
+.side-body { flex: 1; min-height: 0; overflow: auto; }
+.empty-panel { padding: 24px 16px; color: var(--muted); text-align: center; }
+
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.warn-text { color: var(--warn); }
+.error-note { color: var(--error); padding: 6px 0; font-size: 12px; }
+
+/* ---------- Inspector ---------- */
+.inspector { display: flex; flex-direction: column; height: 100%; }
+.inspector-head { padding: 10px 12px 6px; }
+.inspector-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mode-tabs { display: flex; align-items: center; gap: 2px; padding: 0 8px 6px; border-bottom: 1px solid var(--border); }
+.tab {
+  position: relative; border: 1px solid transparent; background: transparent; border-radius: 3px;
+  padding: 3px 9px; cursor: pointer; color: var(--muted);
+}
+.tab:hover { color: var(--vscode-foreground); background: var(--hover); }
+.tab.active { color: var(--vscode-foreground); background: var(--active-bg); border-color: var(--active-border); }
+.tab .dot { position: absolute; top: 2px; right: 2px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.inspector-body { flex: 1; overflow: auto; padding: 10px 12px; min-height: 0; }
+/* Search inside the cell: a status line under the view tabs, and matches painted with CSS highlights. */
+.find-line {
+  display: flex; align-items: center; gap: 6px; min-height: 26px; padding: 2px 8px 2px 12px;
+  border-bottom: 1px solid var(--border); color: var(--vscode-foreground);
+}
+.find-line > svg { flex: none; opacity: 0.7; }
+.find-line .spacer { flex: 1; }
+.find-line .small-btn { padding: 1px 8px; font-size: 11px; }
+::highlight(csvier-find) { background-color: var(--mark-bg); color: inherit; }
+::highlight(csvier-find-current) {
+  background-color: var(--vscode-editor-findMatchBackground, #9e6a03);
+  color: var(--vscode-editor-findMatchForeground, inherit);
+}
+.inspector-foot { padding: 6px 12px; border-top: 1px solid var(--border); }
+
+.raw-view {
+  margin: 0; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;
+  font-family: var(--vscode-editor-font-family, monospace); font-size: var(--vscode-editor-font-size, 13px); line-height: 1.5;
+}
+a { color: var(--vscode-textLink-foreground); }
+a:hover { color: var(--vscode-textLink-activeForeground); }
+
+.rendered { line-height: 1.6; overflow-wrap: anywhere; }
+.rendered > :first-child { margin-top: 0; }
+.rendered h1, .rendered h2 { border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+.rendered h1 { font-size: 1.5em; } .rendered h2 { font-size: 1.3em; } .rendered h3 { font-size: 1.12em; }
+.rendered code { background: var(--code-bg); padding: 1px 4px; border-radius: 3px; font-family: var(--vscode-editor-font-family, monospace); font-size: 0.92em; }
+.rendered pre { background: var(--code-bg); padding: 8px 10px; border-radius: 4px; overflow: auto; }
+.rendered pre code { background: none; padding: 0; }
+.rendered blockquote { margin: 0 0 1em; padding: 0 0 0 12px; border-left: 3px solid var(--vscode-textBlockQuote-border, var(--border)); color: var(--muted); }
+.rendered table { border-collapse: collapse; margin: 0.5em 0; }
+.rendered th, .rendered td { border: 1px solid var(--border); padding: 3px 8px; }
+.rendered img { max-width: 100%; }
+.rendered ul, .rendered ol { padding-left: 1.5em; }
+.blocked-img { font-style: italic; color: var(--muted); }
+
+.json-view { font-family: var(--vscode-editor-font-family, monospace); font-size: var(--vscode-editor-font-size, 13px); line-height: 1.55; }
+.json-node > summary { cursor: pointer; list-style: revert; }
+.json-children { padding-left: 16px; border-left: 1px dotted var(--border); margin-left: 4px; }
+.json-leaf { padding-left: 14px; overflow-wrap: anywhere; }
+.json-key { color: var(--vscode-symbolIcon-propertyForeground, var(--vscode-debugTokenExpression-name, #9cdcfe)); }
+.json-summary { color: var(--muted); }
+.json-string { color: var(--vscode-debugTokenExpression-string, #ce9178); }
+.json-number { color: var(--vscode-debugTokenExpression-number, #b5cea8); }
+.json-boolean, .json-null { color: var(--vscode-debugTokenExpression-boolean, #569cd6); }
+
+.editor { display: flex; flex-direction: column; gap: 6px; height: 100%; }
+.editor textarea {
+  flex: 1; min-height: 200px; resize: none; padding: 8px; line-height: 1.5;
+  font-family: var(--vscode-editor-font-family, monospace); font-size: var(--vscode-editor-font-size, 13px);
+}
+.editor-actions { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+.editor-actions .muted { margin-right: auto; }
+
+/* ---------- Record view ---------- */
+.record-view { outline: none; }
+.record-nav { display: flex; align-items: center; gap: 4px; padding: 6px 8px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: inherit; background: var(--vscode-sideBar-background, var(--vscode-editor-background)); z-index: 1; }
+.record-fields { margin: 0; padding: 4px 0; }
+.record-fields .field { padding: 6px 12px; cursor: pointer; border-left: 2px solid transparent; }
+.record-fields .field:hover { background: var(--hover); }
+.record-fields .field.active { border-left-color: var(--accent); background: var(--active-bg); }
+.record-fields dt { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+.record-fields dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 12em; overflow: hidden; }
+.record-fields .more { color: var(--muted); font-size: 11px; }
+
+.type-badge { font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; padding: 0 5px; border-radius: 8px; border: 1px solid var(--border); color: var(--muted); line-height: 16px; flex: none; }
+.type-badge.t-number { color: var(--vscode-charts-blue, #3794ff); border-color: currentColor; }
+.type-badge.t-date { color: var(--vscode-charts-purple, #b180d7); border-color: currentColor; }
+.type-badge.t-boolean { color: var(--vscode-charts-orange, #d18616); border-color: currentColor; }
+
+/* ---------- Columns panel ---------- */
+.columns-panel { display: flex; flex-direction: column; }
+.cp-toolbar { padding: 8px 10px 4px; }
+.cp-actions { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 2px 10px 8px; border-bottom: 1px solid var(--border); align-items: center; }
+.cp-item { padding: 6px 10px; border-bottom: 1px solid var(--border); border-left: 2px solid transparent; }
+.cp-item.active { border-left-color: var(--accent); background: var(--active-bg); }
+.cp-row { display: flex; align-items: center; gap: 6px; }
+.cp-row.sub { margin-top: 4px; padding-left: 22px; }
+.cp-row.sub select { height: 22px; font-size: 12px; max-width: 120px; }
+.col-name, .col-name-input { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.col-name-input { height: 24px; border: 1px solid transparent; background: transparent; padding: 0 4px; border-radius: 2px; }
+.col-name-input:hover { border-color: var(--vscode-input-border, var(--border)); }
+.col-name-input:focus { background: var(--vscode-input-background); outline: 1px solid var(--accent); }
+
+.values-filter { margin-top: 8px; padding: 8px; border: 1px solid var(--border); border-radius: 4px; display: flex; flex-direction: column; gap: 6px; background: var(--vscode-editor-background); }
+.vf-actions { display: flex; gap: 10px; align-items: center; }
+.vf-list { max-height: 260px; overflow: auto; }
+.vf-item { display: flex; align-items: center; gap: 6px; padding: 2px 0; cursor: pointer; }
+.vf-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vf-count { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.vf-footer { display: flex; justify-content: flex-end; gap: 6px; }
+
+/* ---------- Status bar ---------- */
+.statusbar {
+  display: flex; align-items: center; gap: 14px; padding: 0 10px; height: 24px; flex: none;
+  border-top: 1px solid var(--border); font-size: 12px;
+  background: var(--vscode-sideBar-background, var(--vscode-editor-background));
+  white-space: nowrap; overflow: hidden;
+}
+.status-msg { color: var(--vscode-foreground); overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Grid cells ---------- */
+.cell-text { white-space: pre; }
+.ag-cell-wrap-text .cell-text { white-space: pre-wrap; word-break: break-word; }
+.ag-cell.num { text-align: right; font-variant-numeric: tabular-nums; }
+.ag-cell mark { background: var(--mark-bg); color: inherit; outline: 1px solid var(--mark-border); border-radius: 2px; }
+.rownum-cell { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.rownum.ragged { color: var(--warn); }
+.rownum .warn { margin-right: 4px; }
+.ag-tooltip { white-space: pre-wrap; max-width: 560px; max-height: 420px; overflow: auto; font-size: 12px; line-height: 1.45; }
+.ag-header-cell-text { overflow: hidden; text-overflow: ellipsis; }
+.ag-large-text-input textarea { font-family: var(--vscode-editor-font-family, monospace); }

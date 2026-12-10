@@ -1,0 +1,6 @@
+id,name,email,amount,joined,active
+1,Alice Tan,alice@example.com,1200.50,2024-01-15,true
+2,Bob Lim,bob@example.com,830,2024-02-03,false
+3,Chen Wei,chen@example.com,15000,2023-11-30,true
+4,Dana Ong,dana@example.com,42.10,2025-06-01,true
+5,Eve Koh,eve@example.com,,2022-09-09,false
