@@ -37,9 +37,9 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       released: ${{ steps.release.outputs.released }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -82,7 +82,7 @@ jobs:
       - name: Package .vsix
         run: npm run package
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: csvier-${{ steps.version.outputs.version }}
           path: csvier-${{ steps.version.outputs.version }}.vsix
@@ -120,16 +120,16 @@ jobs:
       # Only for the very first Open VSX publish (before its trusted publisher can be registered); delete afterwards.
       HAS_OVSX_PAT: ${{ secrets.OVSX_PAT != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
 
       - run: npm ci
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: csvier-${{ needs.build.outputs.version }}
 
