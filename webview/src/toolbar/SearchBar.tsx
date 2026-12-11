@@ -15,7 +15,7 @@ interface Props {
   error: string | null;
   matchRows: number | null;
   onNext: (dir: 1 | -1) => void;
-  inputRef: RefObject<HTMLInputElement>;
+  inputRef: RefObject<HTMLInputElement | null>;
   replaceOpen: boolean;
   onToggleReplace: () => void;
   cols: ColumnInfo[];

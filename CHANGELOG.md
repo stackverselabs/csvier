@@ -2,6 +2,12 @@
 
 Newest first. Every update gets an entry with its version and date.
 
+## 0.6.1 — 2026-12-11
+
+### Changed
+- The grid and panels now run on React 19 (from React 18). Nothing should look or behave differently; if anything does, please open an issue.
+- Updated DOMPurify, which cleans the HTML shown in the Inspector, to 3.5.1.
+
 ## 0.6.0 — 2026-12-09
 
 First public release, as a preview.
