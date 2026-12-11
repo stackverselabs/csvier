@@ -29,7 +29,7 @@ export interface MenuState {
 const isAction = (m: MenuItem): m is ActionItem => m.kind === undefined || m.kind === 'item';
 
 /** Keeps a fixed-position box inside the viewport (flips up/left when needed). */
-function useClamp(ref: React.RefObject<HTMLElement>, x: number, y: number, alignRight?: boolean) {
+function useClamp(ref: React.RefObject<HTMLElement | null>,x: number, y: number, alignRight?: boolean) {
   const [pos, setPos] = useState({ left: x, top: y, ready: false });
   useLayoutEffect(() => {
     const el = ref.current;
@@ -117,7 +117,9 @@ function MenuList({ items, x, y, alignRight, onClose, depth }: { items: MenuItem
           return (
             <button
               key={i}
-              ref={(el) => (itemRefs.current[i] = el)}
+              ref={(el) => {
+                itemRefs.current[i] = el;
+              }}
               role={m.radio ? 'menuitemradio' : m.checked !== undefined ? 'menuitemcheckbox' : 'menuitem'}
               aria-checked={m.checked}
               aria-haspopup={m.submenu ? 'menu' : undefined}

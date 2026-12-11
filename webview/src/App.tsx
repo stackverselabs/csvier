@@ -460,7 +460,7 @@ export function App() {
 
   // ---------- Persisting view state ----------
 
-  const persistTimer = useRef<number>();
+  const persistTimer = useRef<number | undefined>(undefined);
   const schedulePersist = useCallback(() => {
     window.clearTimeout(persistTimer.current);
     persistTimer.current = window.setTimeout(() => {

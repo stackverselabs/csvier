@@ -203,7 +203,7 @@ agrees to be bound by the terms and conditions of this License
 Agreement.
 ```
 
-## dompurify 3.5.0
+## dompurify 3.5.1
 
 License: (MPL-2.0 OR Apache-2.0)  
 Source: git://github.com/cure53/DOMPurify.git
@@ -669,15 +669,15 @@ Source: https://github.com/mathiasbynens/punycode.js.git
 No licence file in the package. Declared licence: MIT.
 ```
 
-## react 18.3.1
+## react 19.3.1
 
 License: MIT  
-Source: https://github.com/facebook/react.git
+Source: https://github.com/react/react.git
 
 ```text
 MIT License
 
-Copyright (c) Facebook, Inc. and its affiliates.
+Copyright (c) Meta Platforms, Inc. and affiliates.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -698,15 +698,15 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## react-dom 18.3.1
+## react-dom 19.3.1
 
 License: MIT  
-Source: https://github.com/facebook/react.git
+Source: https://github.com/react/react.git
 
 ```text
 MIT License
 
-Copyright (c) Facebook, Inc. and its affiliates.
+Copyright (c) Meta Platforms, Inc. and affiliates.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -756,15 +756,15 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## scheduler 0.23.2
+## scheduler 0.28.0
 
 License: MIT  
-Source: https://github.com/facebook/react.git
+Source: https://github.com/react/react.git
 
 ```text
 MIT License
 
-Copyright (c) Facebook, Inc. and its affiliates.
+Copyright (c) Meta Platforms, Inc. and affiliates.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

@@ -7,9 +7,9 @@ const MAX_RENDER = 2000;
 const FORMAT_HINT = /[#*<{[`>|_]/;
 const BADGE: Record<string, string> = { markdown: 'MD', html: 'HTML', json: 'JSON' };
 
-function highlight(text: string, re: RegExp | null): (string | JSX.Element)[] | string {
+function highlight(text: string, re: RegExp | null): (string | React.JSX.Element)[] | string {
   if (!re || !text) return text;
-  const parts: (string | JSX.Element)[] = [];
+  const parts: (string | React.JSX.Element)[] = [];
   let last = 0;
   let k = 0;
   re.lastIndex = 0;
