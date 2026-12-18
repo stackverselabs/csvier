@@ -2,7 +2,7 @@
   "name": "csvier",
   "displayName": "CSVier — CSV editor",
   "description": "Fast, git-friendly grid editor for CSV/TSV: filter, sort, search, data checks, Excel-style copy/paste, Table/File switching and long-text viewing (Markdown/HTML/JSON). Edits rewrite only the changed row.",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "publisher": "stackverselabs",
   "author": {
     "name": "StackVerse Labs",
@@ -49,7 +49,8 @@
     "sort",
     "diff",
     "rainbow",
-    "data quality"
+    "data quality",
+    "tabular"
   ],
   "galleryBanner": {
     "color": "#101833",
@@ -58,9 +59,40 @@
   "icon": "media/icon.png",
   "main": "./dist/extension.js",
   "activationEvents": [
+    "onLanguage:csv",
+    "onLanguage:tsv",
     "onStartupFinished"
   ],
   "contributes": {
+    "languages": [
+      {
+        "id": "csv",
+        "aliases": [
+          "CSV",
+          "csv"
+        ],
+        "extensions": [
+          ".csv"
+        ],
+        "mimetypes": [
+          "text/csv"
+        ]
+      },
+      {
+        "id": "tsv",
+        "aliases": [
+          "TSV",
+          "tsv"
+        ],
+        "extensions": [
+          ".tsv",
+          ".tab"
+        ],
+        "mimetypes": [
+          "text/tab-separated-values"
+        ]
+      }
+    ],
     "customEditors": [
       {
         "viewType": "csvier.editor",
@@ -207,6 +239,11 @@
           "type": "boolean",
           "default": false,
           "description": "Give each column its own color: a soft tint in the grid (Table view) and colored fields in the text editor (File view). Toggle with the palette button."
+        },
+        "csvier.columnLines": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show thin lines between grid columns. Can be changed per file in View → Column lines."
         },
         "csvier.readOnlyByDefault": {
           "type": "boolean",

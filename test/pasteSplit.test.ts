@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detectPasteSplit } from '../webview/src/csv/pasteSplit';
+import { detectPasteSplit, pasteBlock } from '../webview/src/csv/pasteSplit';
 
 describe('detectPasteSplit', () => {
   it('splits a CSV table at commas without asking', () => {
@@ -26,5 +26,35 @@ describe('detectPasteSplit', () => {
     expect(detectPasteSplit('hello\nworld')).toBeNull();
     expect(detectPasteSplit('a,b\nplain')).toBeNull();
     expect(detectPasteSplit('')).toBeNull();
+  });
+});
+
+describe('pasteBlock (Paste special)', () => {
+  it('cell: the whole text in one cell, line breaks and separators kept (only the trailing line break dropped)', () => {
+    expect(pasteBlock('a,b\tc\n"d"\n', 'cell').block).toEqual([['a,b\tc\n"d"']]);
+  });
+
+  it('lines: one line per cell down the column, nothing split', () => {
+    expect(pasteBlock('a,b\tc\r\nd;e\n', 'lines').block).toEqual([['a,b\tc'], ['d;e']]);
+  });
+
+  it('sep: splits at the chosen delimiter, respecting quotes', () => {
+    expect(pasteBlock('a; b\n"x;y";z\n', 'sep:;').block).toEqual([
+      ['a', 'b'],
+      ['x;y', 'z'],
+    ]);
+    expect(pasteBlock('1,200,3', 'sep:,').block).toEqual([['1', '200', '3']]); // auto would keep "1,200,3"-like numbers whole
+    expect(pasteBlock('a\tb\nc\td', 'sep:\t').block).toEqual([
+      ['a', 'b'],
+      ['c', 'd'],
+    ]);
+    expect(pasteBlock('', 'sep:|').block).toEqual([['']]);
+  });
+
+  it('auto: unchanged Ctrl+V behaviour (tabs, or a clear table)', () => {
+    expect(pasteBlock('a\tb', 'auto')).toMatchObject({ block: [['a', 'b']], didSplit: false, label: 'Paste' });
+    expect(pasteBlock('a,b\nc,d', 'auto')).toMatchObject({ block: [['a', 'b'], ['c', 'd']], didSplit: true });
+    expect(pasteBlock('Lim, Wei', 'auto')).toMatchObject({ block: [['Lim, Wei']], didSplit: false });
+    expect(pasteBlock('Lim, Wei', 'split')).toMatchObject({ block: [['Lim', 'Wei']], didSplit: true });
   });
 });

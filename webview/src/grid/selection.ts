@@ -21,6 +21,8 @@ export const SEL_TOP = 2;
 export const SEL_BOTTOM = 4;
 export const SEL_LEFT = 8;
 export const SEL_RIGHT = 16;
+/** The one selected cell (a single-cell selection): keeps its border while focus is elsewhere. */
+export const SEL_ONE = 32;
 
 export function toRange(a: CellPos, b: CellPos): CellRange {
   return { r1: Math.min(a.row, b.row), r2: Math.max(a.row, b.row), c1: Math.min(a.col, b.col), c2: Math.max(a.col, b.col) };
@@ -42,9 +44,10 @@ export function inRange(r: CellRange, row: number, col: number): boolean {
   return row >= r.r1 && row <= r.r2 && col >= r.c1 && col <= r.c2;
 }
 
-/** Bit flags for painting a cell: inside the range, and which outer edges it sits on. */
+/** Bit flags for painting a cell: inside the range, and which outer edges it sits on; SEL_ONE for a single cell. */
 export function selFlags(r: CellRange, row: number, col: number): number {
   if (!inRange(r, row, col)) return 0;
+  if (!isMulti(r)) return SEL_ONE;
   let f = SEL_IN;
   if (row === r.r1) f |= SEL_TOP;
   if (row === r.r2) f |= SEL_BOTTOM;

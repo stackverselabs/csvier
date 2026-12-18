@@ -135,6 +135,7 @@ select { height: 26px; padding: 0 4px; max-width: 220px; }
 /* ---------- Layout ---------- */
 .main { flex: 1; display: flex; min-height: 0; }
 .grid-wrap { flex: 1; min-width: 0; height: 100%; }
+.grid-wrap:focus { outline: none; }
 .resizer { width: 4px; cursor: col-resize; background: transparent; border-left: 1px solid var(--border); }
 .resizer:hover { background: var(--accent); }
 .side {
