@@ -11,6 +11,8 @@ export interface Settings {
   wrapLongText: boolean;
   /** Tint each column with its own color (Table mode) and color fields in the text editor (File mode). */
   columnColors: boolean;
+  /** Thin lines between grid columns (default for files without their own choice in View → Column lines). */
+  columnLines: boolean;
   /** Open files locked (view-only) unless unlocked per file. */
   readOnlyByDefault: boolean;
 }
@@ -26,6 +28,8 @@ export interface ViewState {
   wrapCols?: Record<string, boolean>;
   density?: 'compact' | 'normal' | 'comfortable';
   floatingFilters?: boolean;
+  /** Lines between columns; undefined = follow csvier.columnLines. */
+  columnLines?: boolean;
   panelOpen?: boolean;
   panelTab?: 'overview' | 'inspector' | 'record' | 'columns' | 'profile' | 'checks';
   panelWidth?: number;

@@ -1,14 +1,19 @@
 /* v0.2 UI: responsive toolbar, menus, filter chips, header cells, cell affordances, side rail, overview, modal. */
 
-/* The search area shrinks (and the replace row wraps) so toolbar buttons never get pushed off-screen. */
-.searchbar { flex: 0 1 auto; min-width: 0; }
-.search-row { min-width: 0; }
+/* Only the search box shrinks (to a floor); its buttons and match count keep their size. When even that does not
+   fit, the toolbar wraps onto another line: nothing may shrink below its content, or it spills over its neighbours. */
+.toolbar { flex-wrap: wrap; }
+.searchbar { flex: 1 1 0; max-width: 100%; }
+.search-row > * { flex: none; }
+.search-row > .search-box { flex: 0 1 clamp(170px, 32vw, 340px); width: auto; min-width: 150px; }
+.search-box input { width: 0; min-width: 32px; } /* an <input>'s built-in width would otherwise be its minimum */
+.match-count { white-space: nowrap; }
 .replace-row { flex-wrap: wrap; row-gap: 4px; }
-.replace-row .search-box { width: clamp(140px, 26vw, 340px); }
+.replace-row > .search-box { flex-basis: clamp(140px, 26vw, 340px); }
 .btn, .tb-btn { white-space: nowrap; }
 
 /* Toolbar labels collapse to icons when the editor is narrow. */
-@container (max-width: 960px) {
+@container (max-width: 1080px) {
   .tb-label,
   .popover-anchor .tb-btn > span { display: none; }
   .match-count { min-width: 0; }
@@ -200,6 +205,12 @@ kbd {
   border-bottom-width: 2px;
 }
 
+/* ---------- Column lines (View → Column lines, csvier.columnLines) ---------- */
+.app.col-lines .ag-root-wrapper {
+  --ag-column-border: solid 1px color-mix(in srgb, var(--vscode-editorGroup-border, #8888) 55%, transparent);
+  --ag-header-column-border: solid 1px color-mix(in srgb, var(--vscode-editorGroup-border, #8888) 55%, transparent);
+}
+
 /* ---------- Excel-style cell selection ---------- */
 .ag-body-viewport, .ag-center-cols-viewport { user-select: none; }
 /* Cells flagged by the check highlighted in the Checks panel (before .sel so a selection still shows). */
@@ -214,6 +225,9 @@ kbd {
 .ag-cell.sel-b::after { border-bottom-width: 2px; }
 .ag-cell.sel-l::after { border-left-width: 2px; }
 .ag-cell.sel-r::after { border-right-width: 2px; }
+/* The single selected cell: the same border AG Grid draws while it has focus, kept when focus is elsewhere
+   (Inspector, filter row, another app), so the cell a paste or Delete acts on is always visible. */
+.ag-cell.sel-one { border: 1px solid var(--ag-range-selection-border-color, var(--accent)); }
 .ag-cell.sel-row { background-color: color-mix(in srgb, var(--accent) 28%, transparent); color: var(--vscode-foreground); }
 .rownum-cell { cursor: e-resize; }
 .statusbar .sel-size { color: var(--vscode-foreground); }

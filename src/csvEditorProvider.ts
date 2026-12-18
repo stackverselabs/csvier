@@ -19,6 +19,7 @@ export function readSettings(): Settings {
     allowRemoteImages: cfg.get<boolean>('allowRemoteImages', false),
     wrapLongText: cfg.get<boolean>('wrapLongText', false),
     columnColors: cfg.get<boolean>('columnColors', false),
+    columnLines: cfg.get<boolean>('columnLines', true),
     readOnlyByDefault: cfg.get<boolean>('readOnlyByDefault', false),
   };
 }
@@ -96,7 +97,7 @@ export async function openAsText(uri: vscode.Uri, offset?: number, viewColumn?: 
   ed.revealRange(new vscode.Range(pos, pos), vscode.TextEditorRevealType.InCenterIfOutsideViewport);
 }
 
-/** Exported text in a new untitled tab (CSV/TSV get their language only if an extension such as Rainbow CSV defines it). */
+/** Exported text in a new untitled tab, in its language when VS Code knows it (CSVier itself defines CSV and TSV). */
 async function openUntitled(content: string, language: string): Promise<void> {
   const known = await vscode.languages.getLanguages();
   const doc = await vscode.workspace.openTextDocument({ content, language: known.includes(language) ? language : 'plaintext' });

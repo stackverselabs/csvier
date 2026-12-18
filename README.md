@@ -23,9 +23,11 @@ It focuses on what the usual CSV extensions do poorly: **filtering and searching
 
 - in the **Explorer** (the file list),
 - on the file's **editor tab** (the file name at the top of the editor),
-- **inside the text** of a CSV file that is open as plain text.
+- **inside the text** of a CSV file open in the text editor.
 
 It is also the table icon in the editor title bar, and **CSVier: Edit with CSVier** in the Command Palette.
+
+In VS Code's text editor, `.csv` files get the **CSV** language mode and `.tsv` / `.tab` files **TSV** (instead of Plain Text), so language-specific settings such as `"[csv]": { … }` apply to them.
 
 - **Table | File switch** (top right of the grid, or **Ctrl+Alt+M** in either view): **File** reopens the same tab in VS Code's own text editor with the cursor on the cell you were on; **Table** (the table icon in the text editor's title bar) brings the grid back focused on the cell under the cursor. Unsaved changes and undo history carry over; filters, sort and column layout are remembered.
 - To always open CSV/TSV files in CSVier, run **CSVier: Make CSVier the default editor for CSV/TSV** from the Command Palette (**CSVier: Stop using CSVier as the default editor** reverts it). Git diffs still open as text diffs.
@@ -33,7 +35,7 @@ It is also the table icon in the editor title bar, and **CSVier: Edit with CSVie
 ## Features
 
 **Where things are**
-- **Toolbar:** search (with replace), **Header** (how the file is read), **View** (row height, text wrapping, filter row, column layout), **Edit** (insert/delete rows and columns, find & replace, clean up, go to row, copy as), **Export**, undo/redo, and **?** for keyboard shortcuts. On a narrow editor the buttons collapse to icons.
+- **Toolbar:** search (with replace), **Header** (how the file is read), **View** (row height, text wrapping, filter row, column lines, column layout), **Edit** (insert/delete rows and columns, find & replace, clean up, go to row, copy as), **Export**, undo/redo, and **?** for keyboard shortcuts. On a narrow editor the buttons collapse to icons, then wrap onto a second line rather than overlap.
 - **Column header ▾** (or right-click a header): sort, filter by condition or by values, wrap text, long-text view, color rows by it, color numbers by value, auto-fit, pin, hide, rename, clean up, move in file, insert/delete column. Headers show the column type (`#` number, calendar date, toggle yes/no, `T` text, `¶` long text), a filter mark and sort arrows.
 - **Right-click a cell:** copy cell/rows, copy as CSV / Markdown / JSON / SQL list, show only or hide rows with this value, inspect, show as record, insert/delete rows.
 - **Filter chips** under the toolbar list every active filter (column conditions, values, exclusions, search, a check). Click ✕ to remove one or "Clear all".
@@ -42,7 +44,7 @@ It is also the table icon in the editor title bar, and **CSVier: Edit with CSVie
 - **Status bar:** the file's **encoding** (e.g. UTF-8, UTF-8 with BOM; click to reopen or save with another encoding: this opens the File view with VS Code's encoding picker), the **delimiter** (click to read the file with another one) and **line endings** (click to convert LF ↔ CRLF, one undo step); then rows shown, irregular rows (click to jump), and for a number or date column a quick summary — sum, average, min, max — over the selected rows or all shown rows. Click the row/column position to go to a row.
 
 **Filter, sort, search**
-- A filter row under the headers. Text columns offer contains / equals / starts with / ends with / **regex** / blank; number and date columns get range filters. Up to 4 conditions per column.
+- A filter row under the headers. Text columns offer contains / equals / starts with / ends with / **regex** / blank; number and date columns get range filters. Up to 4 conditions per column. **Alt+↓** in a cell jumps to its column's filter; **Enter** or **Esc** goes back to the cell. (↑ on the first row stays on the first row.)
 - **Values filter** (header ▾ → Filter by values, or the Columns panel): an Excel-style checklist of distinct values with counts.
 - Click a header to sort; **Shift+click** to add more sort columns. Numbers, dates and "natural" text (item2 before item10) sort correctly.
 - Global search (**Ctrl+F**) with match case, whole word and regex. It either hides non-matching rows or only highlights matches (funnel toggle). **Enter / F3** jumps to the next match. With the **Inspector** open, matches are highlighted inside the cell in every view (Raw, Markdown, HTML, JSON; collapsed JSON opens to show them) with a "2 of 7 in this cell" line, and Enter / F3 steps through them before moving to the next cell. If a match is only in hidden source text (a link address, markup), the line says so and offers **Show Raw**.
@@ -70,10 +72,11 @@ It is also the table icon in the editor title bar, and **CSVier: Edit with CSVie
 - **Color numbers by value** (header ▾ of a number column → Color by value): a **color scale** (light for small values, strong for large) or **data bars** (a bar from zero to the value). Negative values are red, so a column with both signs splits at zero. The column's range shows in the chips bar; ✕ turns it off. Display only, never written to the file; off until you pick it, saved per file.
 
 **Selecting, copy & paste (like Excel)**
+- The selected cell keeps its outline while you work elsewhere (the Inspector, a filter, another app), and **Ctrl+V** pastes into it unless a text box has the focus.
 - **Drag** across cells, or click then **Shift+click**, to select a block. **Shift+arrows** extend it, **Ctrl+Shift+arrows** extend to the edge, **Ctrl+A** selects everything, **Esc** goes back to one cell.
 - Click the **#** column to select whole rows; Shift+click or drag down the # column to select several. Header ▾ → **Select column** selects a column.
 - **Ctrl+C / Ctrl+X / Ctrl+V** copy, cut and paste as tab-separated text, so blocks move between CSVier, Excel and Google Sheets in both directions. **Ctrl+Shift+C** copies with the header row.
-- Text copied from a CSV file, an email or a web page (commas, semicolons or pipes instead of tabs) is **split into columns** when it is clearly a table (several lines with the same number of fields). The status bar then offers **Paste without splitting**; a single line such as `Lim, Wei` is pasted as one value with an offer to **Split at commas**. Right-click → **Paste into one cell** keeps multi-line text in the selected cell.
+- Text copied from a CSV file, an email or a web page (commas, semicolons or pipes instead of tabs) is **split into columns** when it is clearly a table (several lines with the same number of fields). The status bar then offers **Paste without splitting**; a single line such as `Lim, Wei` is pasted as one value with an offer to **Split at commas**. **Ctrl+Shift+V** (**Paste as plain text**) puts the copied text into the selected cell exactly as copied: nothing split, line breaks kept. Right-click → **Paste special** splits at the separator you choose (tabs, commas, semicolons, pipes) or puts one line per row.
 - Paste behaves like Excel: one copied value fills the whole selection; a block is repeated if the selection is a multiple of its size; a paste that runs past the last row adds new rows. Every paste, cut or clear is a single **Ctrl+Z**.
 - **Delete** clears the selected cells. Right-click a selection for Cut / Copy / Paste / Clear / Delete rows.
 - The status bar shows the selection size and **Count · Sum · Avg · Min · Max** of the selected cells.
@@ -109,6 +112,7 @@ It is also the table icon in the editor title bar, and **CSVier: Edit with CSVie
 | `csvier.allowRemoteImages` | `false` | Show `https` images inside Markdown/HTML cells. |
 | `csvier.wrapLongText` | `false` | Wrap long-text columns by default (per file: View → Wrap text). |
 | `csvier.readOnlyByDefault` | `false` | Open files locked (view-only). Unlock per file with the padlock. |
+| `csvier.columnLines` | `true` | Thin lines between grid columns (per file: View → Column lines). |
 | `csvier.columnColors` | `false` | Column colors in the grid and the File view (toggle with the palette button). Off for files over 50 MB and lines over 20,000 characters in the File view. |
 
 ## Good to know

@@ -2,6 +2,22 @@
 
 Newest first. Every update gets an entry with its version and date.
 
+## 0.7.0 — 2026-12-18
+
+### Added
+- **Paste as plain text** (**Ctrl+Shift+V**, also in the right-click and Edit menus) puts the copied text into the selected cell exactly as copied: nothing split, line breaks kept. It replaces *Paste into one cell*.
+- **Paste special** (right-click or Edit menu): split the copied text at tabs, commas, semicolons or pipes (quoted values stay whole), or put one line per row.
+- **Alt+↓** in a cell jumps to that column's filter (or opens the filter popup when the filter row is hidden). **Enter** or **Esc** in the filter goes back to the selected cell.
+- **Column lines:** thin lines between grid columns, on by default. Turn them off per file in View → Column lines, or for every file with the `csvier.columnLines` setting.
+- `.csv` files open in VS Code's text editor with the **CSV** language mode, and `.tsv` / `.tab` files with **TSV**, instead of Plain Text. VS Code can now suggest CSVier when you open one of these files without a CSV extension installed.
+
+### Fixed
+- **Ctrl+V after typing in a column filter** pasted into the filter box (sometimes into the cell as well) instead of only the selected cell, even after clicking a cell. Ctrl+C could copy text left selected in the filter. Ctrl+V, Ctrl+C and Ctrl+X now act on the selected cell unless a text box has the focus.
+- The **selected cell keeps its outline** when the focus moves elsewhere (the Inspector, a filter, another app). Before, a single selected cell lost its outline.
+- **↑ on the first row** no longer moves the keyboard focus into the filter row and column headers while the first row still looked selected. It now stays on the first row, as in a spreadsheet. Use Alt+↓ to reach a filter.
+- After filtering or sorting, the selection outline could sit on the wrong cell, or not show at all, until you clicked again.
+- **Toolbar on narrow editors:** with a search active, the match count and the ↑/↓ buttons overlapped the View and Edit buttons. The search box now shrinks first, and the toolbar wraps onto a second line when it runs out of room.
+
 ## 0.6.1 — 2026-12-11
 
 ### Changed

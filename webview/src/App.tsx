@@ -19,12 +19,14 @@ import {
   type RowClassParams,
   type RowClassRules,
   type SuppressKeyboardEventParams,
+  type NavigateToNextCellParams,
+  type CellPosition,
 } from 'ag-grid-community';
 import type { EncodingInfo, ExportPrefs, Settings, ViewState } from '../../src/shared/messages';
 import { DocSync, onMessage, post } from './bridge';
 import { CsvModel, type TextEdit } from './csv/model';
 import { delimiterLabel, detectDelimiter, detectHeaderRow } from './csv/dialect';
-import { fromTsv, toTsv } from './csv/serialize';
+import { toTsv } from './csv/serialize';
 import { cellAtOffset, fieldOffset } from './csv/fields';
 import { inRange, isMulti, rangeCols, rangeRows, selFlags, toRange, type CellPos, type CellRange, type SelectionAccess } from './grid/selection';
 import { parseDate, parseNumber, type ColumnInfo } from './csv/inferTypes';
@@ -36,7 +38,8 @@ import { columnRange, type ScaleMode, type ValueScale } from './grid/valueScale'
 import { ValuesFilter } from './grid/filters/ValuesFilter';
 import { buildRegex, emptySearch, type SearchState } from './search';
 import { reorderFields } from './csv/reorder';
-import { DELIMITER_NAME, detectPasteSplit } from './csv/pasteSplit';
+import { DELIMITER_NAME, pasteBlock, type PasteMode } from './csv/pasteSplit';
+import { clipboardKeyOwner, dropTextCursor, isTypingTarget } from './gridKeys';
 import { SearchBar, type ReplaceRequest } from './toolbar/SearchBar';
 import { HeaderSettings } from './toolbar/HeaderSettings';
 import { FilterChips, describeFilter, describeValues, type Chip, type RowLegend, type ScaleLegend } from './toolbar/FilterChips';
@@ -81,7 +84,6 @@ const PANEL_TABS: { id: PanelTab; label: string; icon: string }[] = [
  * auto: tab-separated (Excel), or split at commas/semicolons when the text is clearly a table;
  * split: always split at the detected delimiter; lines: one line per cell (no splitting); cell: all of it in one cell.
  */
-type PasteMode = 'auto' | 'split' | 'lines' | 'cell';
 
 interface ColumnRemap {
   to: (old: number) => number | null;
@@ -107,11 +109,6 @@ const EMPTY_FILTERS: Record<string, string[]> = {};
 const EMPTY_BOOLS: Record<string, boolean> = {};
 
 const getRowId = (p: GetRowIdParams<RowItem>) => String(p.data.i);
-
-function isTypingTarget(el: EventTarget | null): boolean {
-  const t = el as HTMLElement | null;
-  return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
-}
 
 const short = (v: string, n = 28) => (v.length > n ? v.slice(0, n) + '…' : v);
 const fmtNum = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 4 });
@@ -192,7 +189,7 @@ export function App() {
   const [vs, setVs] = useState<ViewState>({});
   const vsRef = useRef(vs);
   vsRef.current = vs;
-  const [settings, setSettings] = useState<Settings>({ allowRemoteImages: false, wrapLongText: false, columnColors: false, readOnlyByDefault: false });
+  const [settings, setSettings] = useState<Settings>({ allowRemoteImages: false, wrapLongText: false, columnColors: false, columnLines: true, readOnlyByDefault: false });
   /** Why VS Code treats the file as read-only (cannot be unlocked here), or null. */
   const [systemReadOnly, setSystemReadOnly] = useState<string | null>(null);
   const [encoding, setEncoding] = useState<EncodingInfo | null>(null);
@@ -262,6 +259,7 @@ export function App() {
   const wrapCols = vs.wrapCols ?? EMPTY_BOOLS;
   const density: Density = vs.density ?? 'normal';
   const floatingFilters = vs.floatingFilters ?? true;
+  const columnLines = vs.columnLines ?? settings.columnLines;
   const panelOpen = vs.panelOpen ?? true;
   // A saved tab that is no longer offered (a switched-off or removed feature) falls back to the Overview.
   const panelTab: PanelTab = PANEL_TABS.some((t) => t.id === vs.panelTab) ? vs.panelTab! : 'overview';
@@ -408,7 +406,7 @@ export function App() {
     () => ({
       flags: (rowIndex, colId) => {
         const r = getRange();
-        if (!isMulti(r)) return 0;
+        if (!r) return 0;
         const col = colPosRef.current.get(colId);
         return col === undefined ? 0 : selFlags(r, rowIndex, col);
       },
@@ -633,6 +631,19 @@ export function App() {
     if (!api) return;
     setColState(api.getColumnState().map((s) => ({ colId: s.colId, hide: s.hide, pinned: s.pinned })));
     setFilterModel((api.getFilterModel() ?? {}) as Record<string, Record<string, unknown>>);
+  }, []);
+
+  /**
+   * Gives DOM focus back to the grid at the selected cell (the grid itself if that cell is not rendered), so the
+   * paste VS Code delivers next lands in the grid and not in a text field it re-focuses (see gridKeys.ts).
+   */
+  const refocusGrid = useCallback(() => {
+    const api = apiRef.current;
+    const { head } = selRef.current;
+    const c = head ? visibleColsRef.current[head.col] : undefined;
+    if (api && head && c !== undefined) api.setFocusedCell(head.row, String(c));
+    const active = document.activeElement;
+    if (!active?.closest('.grid-wrap')) gridWrapRef.current?.focus({ preventScroll: true });
   }, []);
 
   const focusCell = useCallback((displayIndex: number, c: number) => {
@@ -1253,10 +1264,8 @@ export function App() {
     (text: string, mode: PasteMode = 'auto') => {
       const r = effectiveRange();
       if (!r) return setStatus('Select a cell to paste into');
-      const split = mode === 'auto' || mode === 'split' ? detectPasteSplit(text) : null;
-      const doSplit = !!split && (mode === 'split' || split.auto);
-      let block =
-        mode === 'cell' ? [[text.replace(/(\r\n|\n|\r)$/, '')]] : doSplit ? split.rows.map((row) => row.map((v) => v.trim())) : fromTsv(text);
+      const { block: pasted, label, split, didSplit: doSplit } = pasteBlock(text, mode);
+      let block = pasted;
       const bh = block.length;
       const bw = Math.max(...block.map((row) => row.length));
       block = block.map((row) => (row.length < bw ? [...row, ...new Array(bw - row.length).fill('')] : row));
@@ -1268,7 +1277,6 @@ export function App() {
       const head = { row: r.r1 + block.length - 1, col: Math.min(lastCol(), r.c1 + block[0].length - 1) };
       const anchor = { row: r.r1, col: r.c1 };
       const before = modelRef.current?.text ?? '';
-      const label = doSplit ? `Paste (split at ${DELIMITER_NAME[split.delimiter]})` : mode === 'cell' ? 'Paste into one cell' : 'Paste';
       // Appending rows rebuilds the view; the selection is then applied after the rebuild.
       pendingSelRef.current = { anchor, head };
       const result = writeCells(r.r1, r.c1, block, label);
@@ -1301,6 +1309,35 @@ export function App() {
     pasteReq.current = { id, done: false, mode };
     post({ type: 'readClipboard', id });
   }, []);
+
+  /** "Paste as plain text" (Ctrl+Shift+V) and the "Paste special" submenu, for the cell and Edit menus. */
+  const pasteSpecialItems = (enabled: boolean): MenuItem[] =>
+    (
+      [
+        {
+          label: 'Paste as plain text',
+          icon: 'paste',
+          shortcut: 'Ctrl+Shift+V',
+          disabled: !enabled,
+          title: 'Put the copied text into the selected cell exactly as copied: nothing split, line breaks kept',
+          onClick: () => requestPaste('cell'),
+        },
+        {
+          label: 'Paste special',
+          icon: 'paste',
+          disabled: !enabled,
+          submenu: [
+            { label: 'Split at tabs', onClick: () => requestPaste('sep:\t') },
+            { label: 'Split at commas', onClick: () => requestPaste('sep:,') },
+            { label: 'Split at semicolons', onClick: () => requestPaste('sep:;') },
+            { label: 'Split at pipes', onClick: () => requestPaste('sep:|') },
+            { kind: 'sep' },
+            { label: 'One line per row', title: 'Each line of the copied text in one cell, down the column; nothing split', onClick: () => requestPaste('lines') },
+            { label: 'Whole text in one cell', title: 'Same as Paste as plain text (Ctrl+Shift+V)', onClick: () => requestPaste('cell') },
+          ],
+        },
+      ] as MenuItem[]
+    ).map(whenEditable);
 
   const selectAll = useCallback(() => {
     const api = apiRef.current;
@@ -1907,7 +1944,7 @@ export function App() {
           { label: `Copy entire ${rows}`, icon: 'copy', onClick: () => copySelection(true, true) },
           copyAsMenu(isRowCol && !multi),
           whenEditable({ label: 'Paste', icon: 'paste', shortcut: 'Ctrl+V', onClick: () => requestPaste() }),
-          whenEditable({ label: 'Paste into one cell', icon: 'paste', title: 'Put all of the copied text (line breaks too) into this cell', onClick: () => requestPaste('cell') }),
+          ...pasteSpecialItems(true),
           whenEditable({ label: `Clear ${multi ? 'selected cells' : 'cell'}`, icon: 'clear', shortcut: 'Delete', onClick: () => clearSelection() }),
           { kind: 'sep' },
           { label: `Show only rows where ${short(colName, 18)} ${shown}`, icon: 'filter', disabled: isRowCol, onClick: () => setValueFilter(c, [value]) },
@@ -1976,6 +2013,7 @@ export function App() {
       },
       { kind: 'sep' },
       { label: 'Filter row under headers', checked: floatingFilters, onClick: () => updateVs({ floatingFilters: !floatingFilters }) },
+      { label: 'Column lines', checked: columnLines, title: 'Thin lines between columns (default: csvier.columnLines)', onClick: () => updateVs({ columnLines: !columnLines }) },
       { label: 'Auto-fit all columns', icon: 'fit', onClick: () => autoFit() },
       {
         label: hidden.length ? `Show ${hidden.length} hidden column${hidden.length === 1 ? '' : 's'}` : 'Show hidden columns',
@@ -2006,13 +2044,7 @@ export function App() {
       { label: 'Copy with header', icon: 'copy', shortcut: 'Ctrl+Shift+C', disabled: !hasCell, onClick: () => copySelection(true) },
       copyAsMenu(!hasCell),
       whenEditable({ label: 'Paste', icon: 'paste', shortcut: 'Ctrl+V', disabled: !hasCell, onClick: () => requestPaste() }),
-      whenEditable({
-        label: 'Paste into one cell',
-        icon: 'paste',
-        disabled: !hasCell,
-        title: 'Put all of the copied text (line breaks too) into the selected cell',
-        onClick: () => requestPaste('cell'),
-      }),
+      ...pasteSpecialItems(hasCell),
       whenEditable({ label: 'Clear contents', icon: 'clear', shortcut: 'Delete', disabled: !hasCell, onClick: () => clearSelection() }),
       { label: 'Select all', icon: 'selectAll', shortcut: 'Ctrl+A', onClick: selectAll },
       { kind: 'sep' },
@@ -2187,6 +2219,61 @@ export function App() {
     },
   };
 
+  // ---------- Filter row ↔ cells (keyboard) ----------
+
+  // ↑ on the first row stays there, like a spreadsheet: AG Grid would move focus into the filter row and headers,
+  // leaving the cell outline on row 1 while keys act elsewhere. Alt+↓ reaches the column's filter instead.
+  const navigateToNextCell = useCallback(
+    (p: NavigateToNextCellParams<RowItem>): CellPosition | null => (p.nextCellPosition && p.nextCellPosition.rowIndex < 0 ? null : p.nextCellPosition),
+    [],
+  );
+
+  /** Alt+↓ in a cell: type into this column's filter (the filter row, or the filter popup when that row is hidden). */
+  const focusColumnFilter = () => {
+    const api = apiRef.current;
+    const fc = api?.getFocusedCell();
+    if (!api || !fc) return;
+    const colId = fc.column.getColId();
+    if (colId === ROW_COL_ID) return;
+    api.ensureColumnVisible(colId);
+    const input = document.querySelector<HTMLInputElement>(`.ag-floating-filter[col-id="${CSS.escape(colId)}"] input:not([disabled]):not([readonly])`);
+    if (input) {
+      input.focus();
+      input.select();
+    } else api.showColumnFilter(colId);
+  };
+
+  /** Enter or Esc in the filter row: back to the selected cell (still shown after filtering), else the column's first row. */
+  const returnFromFilter = (colId: string) => {
+    const api = apiRef.current;
+    if (!api) return;
+    const n = api.getDisplayedRowCount();
+    const { head } = selRef.current;
+    const col = head?.col ?? colPosRef.current.get(colId) ?? 0;
+    const c = visibleColsRef.current[col];
+    if (n > 0 && c !== undefined) {
+      const row = Math.min(head?.row ?? 0, n - 1);
+      api.ensureIndexVisible(row);
+      api.setFocusedCell(row, String(c));
+    }
+    if (!document.activeElement?.classList.contains('ag-cell')) gridWrapRef.current?.focus({ preventScroll: true });
+  };
+  const returnFromFilterRef = useRef(returnFromFilter);
+  returnFromFilterRef.current = returnFromFilter;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.key !== 'Enter' && e.key !== 'Escape') || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      const t = e.target as HTMLElement;
+      const ff = t.tagName === 'INPUT' ? t.closest('.ag-floating-filter') : null;
+      const colId = ff?.getAttribute('col-id');
+      // After AG Grid's own handling (Enter applies the filter; Esc would focus the header).
+      if (colId != null) setTimeout(() => returnFromFilterRef.current(colId));
+    };
+    // On the window (capture): the grid is not rendered yet when this runs on mount.
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, []);
+
   // ---------- Grid events ----------
 
   const onCellFocused = useCallback(
@@ -2294,6 +2381,11 @@ export function App() {
   gridKeyRef.current = (ev: KeyboardEvent) => {
     const api = apiRef.current;
     if (!api) return false;
+    if (ev.key === 'ArrowDown' && ev.altKey && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey) {
+      ev.preventDefault();
+      focusColumnFilter();
+      return true;
+    }
     if (ev.key === 'Delete') {
       clearSelection();
       return true;
@@ -2384,6 +2476,8 @@ export function App() {
   const collapseSelection = useCallback(() => {
     const { anchor } = selRef.current;
     setSelection(anchor, anchor);
+    // Filtering/sorting moves rows to new indexes without re-running cell class rules: repaint the selection.
+    apiRef.current?.refreshCells();
   }, [setSelection]);
   const onFilterChanged = useCallback(() => {
     refreshColState();
@@ -2402,8 +2496,8 @@ export function App() {
 
   // ---------- Keyboard shortcuts ----------
 
-  const keysRef = useRef({ onNext, copySelection, cutSelection, requestPaste, selectAll, openGoto });
-  keysRef.current = { onNext, copySelection, cutSelection, requestPaste, selectAll, openGoto };
+  const keysRef = useRef({ onNext, copySelection, cutSelection, requestPaste, selectAll, openGoto, refocusGrid });
+  keysRef.current = { onNext, copySelection, cutSelection, requestPaste, selectAll, openGoto, refocusGrid };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey;
@@ -2426,15 +2520,21 @@ export function App() {
       } else if (e.key === '?' && !typing && !apiRef.current?.getEditingCells().length) {
         e.preventDefault();
         setHelpOpen(true);
-      } else if (mod && !typing && (key === 'c' || key === 'x' || key === 'v' || key === 'a')) {
-        // Only when the grid has focus; elsewhere (Inspector text, panels) the browser's default applies.
-        const inGrid = !!(e.target as HTMLElement | null)?.closest?.('.grid-wrap');
-        if (!inGrid) return;
-        if ((key === 'c' || key === 'x') && window.getSelection()?.toString()) return;
+      } else if (mod && (key === 'c' || key === 'x' || key === 'v' || key === 'a')) {
+        // The grid handles these when it has focus, or when nothing has: then focus goes back to the grid first, else
+        // VS Code would re-focus the last text field (e.g. a column filter) and paste there. See gridKeys.ts.
+        const owner = clipboardKeyOwner(e.target, key, {
+          hasSelection: !!selRef.current.head,
+          textSelected: !!window.getSelection()?.toString(),
+        });
+        if (owner === 'field' || owner === 'none') return;
+        if (owner === 'refocus-grid') keysRef.current.refocusGrid();
+        // VS Code's copy/paste command acts at the text cursor, which can still sit in a filter box: clear it.
+        dropTextCursor();
         e.preventDefault();
         if (key === 'c') keysRef.current.copySelection(e.shiftKey);
         else if (key === 'x') keysRef.current.cutSelection();
-        else if (key === 'v') keysRef.current.requestPaste();
+        else if (key === 'v') keysRef.current.requestPaste(e.shiftKey ? 'cell' : 'auto');
         else keysRef.current.selectAll();
       }
     };
@@ -2450,11 +2550,18 @@ export function App() {
       lastPasteAt.current = Date.now();
       pasteRef.current(text, mode);
     };
+    // Clicking the grid (user-select: none) does not move the text cursor out of a filter box it left: do it here.
+    const onFocusIn = (e: FocusEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t?.closest?.('.grid-wrap') && !isTypingTarget(t)) dropTextCursor();
+    };
     window.addEventListener('keydown', onKey);
     window.addEventListener('paste', onPaste);
+    window.addEventListener('focusin', onFocusIn);
     return () => {
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('paste', onPaste);
+      window.removeEventListener('focusin', onFocusIn);
     };
   }, []);
 
@@ -2843,7 +2950,7 @@ export function App() {
   };
 
   return (
-    <div className={settings.columnColors ? 'app colors-on' : 'app'} ref={appRef}>
+    <div className={`app${settings.columnColors ? ' colors-on' : ''}${columnLines ? ' col-lines' : ''}`} ref={appRef}>
       <div className="toolbar">
         <SearchBar
           search={search}
@@ -2951,6 +3058,8 @@ export function App() {
         <div
           className="grid-wrap"
           ref={gridWrapRef}
+          // Focusable, so a click on empty grid space keeps focus in the grid rather than on <body> (see gridKeys.ts).
+          tabIndex={-1}
           onContextMenu={(e) => e.preventDefault()}
           // Double-click a column's resize handle: fit it to its content (AG Grid's own needs its auto-size module).
           onDoubleClick={(e) => {
@@ -2986,6 +3095,7 @@ export function App() {
             onFirstDataRendered={onFirstDataRendered}
             onRowDataUpdated={onRowDataUpdated}
             onCellFocused={onCellFocused}
+            navigateToNextCell={navigateToNextCell}
             onCellEditRequest={onCellEditRequest}
             onCellMouseDown={onCellMouseDown}
             onCellMouseOver={onCellMouseOver}

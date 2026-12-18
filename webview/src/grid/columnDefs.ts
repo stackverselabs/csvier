@@ -6,7 +6,7 @@ import type { RowItem } from '../view';
 import { CellRenderer, RowNumberRenderer } from './CellRenderer';
 import { HeaderCell } from './HeaderCell';
 import { TEXT_FILTER_OPTIONS } from './filters/regexFilter';
-import { SEL_BOTTOM, SEL_IN, SEL_LEFT, SEL_RIGHT, SEL_TOP, type SelectionAccess } from './selection';
+import { SEL_BOTTOM, SEL_IN, SEL_LEFT, SEL_ONE, SEL_RIGHT, SEL_TOP, type SelectionAccess } from './selection';
 import { scaleBackground, type ValueScale } from './valueScale';
 
 /** Shared with cell/header components through AG Grid's `context`. Functions must be stable. */
@@ -226,6 +226,7 @@ export function buildColumnDefs(
           'sel-b': (p) => p.rowIndex != null && (sel.flags(p.rowIndex, colId) & SEL_BOTTOM) !== 0,
           'sel-l': (p) => p.rowIndex != null && (sel.flags(p.rowIndex, colId) & SEL_LEFT) !== 0,
           'sel-r': (p) => p.rowIndex != null && (sel.flags(p.rowIndex, colId) & SEL_RIGHT) !== 0,
+          'sel-one': (p) => p.rowIndex != null && (sel.flags(p.rowIndex, colId) & SEL_ONE) !== 0,
           issue: (p) => !!p.data && (p.context as GridContext).isIssue(p.data.i, i),
         },
         tooltipValueGetter: (p) => {

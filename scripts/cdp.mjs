@@ -76,7 +76,10 @@ const KEYS = {
   Enter: { code: 'Enter', keyCode: 13, text: '\r' },
   Escape: { code: 'Escape', keyCode: 27 },
   Delete: { code: 'Delete', keyCode: 46 },
+  ArrowUp: { code: 'ArrowUp', keyCode: 38 },
   ArrowDown: { code: 'ArrowDown', keyCode: 40 },
+  ArrowLeft: { code: 'ArrowLeft', keyCode: 37 },
+  Tab: { code: 'Tab', keyCode: 9 },
   ArrowRight: { code: 'ArrowRight', keyCode: 39 },
   F2: { code: 'F2', keyCode: 113 },
 };
@@ -194,13 +197,13 @@ async function newPage(cdp, { width = 1280, height = 800, colorScheme, initScrip
       }
     },
     /** A trusted key press, e.g. press('z', { ctrl: true }) or press('Enter'). */
-    async press(key, { ctrl = false, shift = false } = {}) {
+    async press(key, { ctrl = false, shift = false, alt = false } = {}) {
       const named = KEYS[key];
       const letter = key.length === 1 ? key : null;
       const base = named ?? { code: `Key${letter.toUpperCase()}`, keyCode: letter.toUpperCase().charCodeAt(0) };
-      const modifiers = (ctrl ? 2 : 0) | (shift ? 8 : 0);
+      const modifiers = (alt ? 1 : 0) | (ctrl ? 2 : 0) | (shift ? 8 : 0);
       const common = { key, code: base.code, windowsVirtualKeyCode: base.keyCode, nativeVirtualKeyCode: base.keyCode, modifiers };
-      const text = !ctrl && (base.text ?? letter ?? undefined);
+      const text = !ctrl && !alt && (base.text ?? letter ?? undefined);
       await s('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', ...common, ...(text ? { text } : {}) });
       await s('Input.dispatchKeyEvent', { type: 'keyUp', ...common });
     },

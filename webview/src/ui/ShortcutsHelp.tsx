@@ -21,6 +21,8 @@ const GROUPS: { title: string; keys: [string, string][] }[] = [
       ['Delete', 'Clear selected cells'],
       ['Ctrl+C / Ctrl+X / Ctrl+V', 'Copy / cut / paste (Excel-compatible)'],
       ['Ctrl+Shift+C', 'Copy selection with header'],
+      ['Alt+↓', "Type into this column's filter; Enter or Esc goes back to the cell"],
+      ['Ctrl+Shift+V', 'Paste as plain text: into one cell, nothing split (more in right-click → Paste special)'],
       ['Ctrl+Z / Ctrl+Y', 'Undo / redo'],
     ],
   },

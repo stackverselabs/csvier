@@ -143,7 +143,7 @@ export class WebHost {
   /** The encoding the file was read with and is saved with. */
   encoding: WebEncodingId = 'utf8';
   private encodingExact = true;
-  settings: Settings = { allowRemoteImages: false, wrapLongText: false, columnColors: false, readOnlyByDefault: false, ...load<Partial<Settings>>(SETTINGS_KEY) };
+  settings: Settings = { allowRemoteImages: false, wrapLongText: false, columnColors: false, columnLines: true, readOnlyByDefault: false, ...load<Partial<Settings>>(SETTINGS_KEY) };
   ui: HostUi = { notify: () => {}, changed: () => {}, pickEncoding: () => {} };
   private saving = false;
 

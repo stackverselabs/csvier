@@ -41,7 +41,7 @@ const log: FromWebview[] = [];
 const exports: FromWebview[] = [];
 /** Stand-in for the system clipboard (what VS Code's clipboard API would hold). */
 let clipboard = '';
-let settings = { allowRemoteImages: false, wrapLongText: false, columnColors: params.get('colors') === '1', readOnlyByDefault: params.get('lockAll') === '1' };
+let settings = { allowRemoteImages: false, wrapLongText: false, columnColors: params.get('colors') === '1', columnLines: params.get('lines') !== '0', readOnlyByDefault: params.get('lockAll') === '1' };
 // ?ro=1 opens the file as VS Code read-only (files.readonlyInclude).
 const readOnly = params.get('ro') === '1' ? 'Marked read-only by the files.readonlyInclude setting.' : null;
 
