@@ -281,10 +281,10 @@
     "screenshots": "node scripts/screenshots.mjs"
   },
   "dependencies": {
-    "ag-grid-community": "^36.3.0",
-    "ag-grid-react": "^36.3.0",
-    "dompurify": "^3.5.1",
-    "markdown-it": "^15.0.3",
+    "ag-grid-community": "^37.0.0",
+    "ag-grid-react": "^37.0.0",
+    "dompurify": "^3.5.2",
+    "markdown-it": "^15.2.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
